@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0d1117">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>لینوکس‌دیکت | LinuxDict</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Vazirmatn & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        terminal: {
+                            bg: '#0d1117',
+                            surface: '#161b22',
+                            elevated: '#1c2128',
+                            border: '#30363d',
+                            text: '#e6edf3',
+                            muted: '#8b949e',
+                            green: '#3fb950',
+                            cyan: '#58a6ff',
+                            amber: '#d29922',
+                            purple: '#bc8cff',
+                            red: '#f85149',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* استایل‌های پایه و اسکرول‌بار */
+        body {
+            background-color: #0d1117;
+            color: #e6edf3;
+            font-family: 'Vazirmatn', system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        /* مخفی کردن اسکرول‌بار در نوار فیلترها */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* هایلایت نتایج جستجو */
+        mark.search-hl {
+            background-color: rgba(63, 185, 80, 0.28);
+            color: #7ee787;
+            border-radius: 3px;
+            padding: 0 2px;
+            font-weight: 600;
+        }
+        /* انیمیشن ورود نرم */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeSlideUp 0.2s ease-out forwards;
+        }
+        /* جهت چپ‌به‌راست برای کدها */
+        .ltr-code {
+            direction: ltr;
+            text-align: left;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+        }
+        /* فضای امن برای نوار پایین در آیفون */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom, 0.75rem);
+        }
+    </style>
+</head>
+<body class="bg-terminal-bg text-terminal-text min-h-screen flex flex-col">
+
+    <!-- هدر ثابت بالای صفحه -->
+    <header class="sticky top-0 z-30 bg-terminal-bg/95 backdrop-blur-md border-b border-terminal-border px-4 pt-3 pb-2.5">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-terminal-surface border border-terminal-green/40 flex items-center justify-center shadow-lg shadow-terminal-green/10">
+                    <span class="ltr-code text-terminal-green font-bold text-sm">&gt;_</span>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold leading-tight flex items-center gap-1.5">
+                        <span>لینوکس‌دیکت</span>
+                        <span class="ltr-code text-[10px] font-semibold px-1.5 py-0.5 rounded bg-terminal-surface border border-terminal-border text-terminal-muted" id="headerVersionBadge">v1.0.0</span>
+                    </h1>
+                    <p class="text-[11px] text-terminal-muted leading-none mt-0.5">دیکشنری هوشمند LPIC-1, 2, 3</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-[11px] text-terminal-muted bg-terminal-surface px-2.5 py-1 rounded-full border border-terminal-border" id="cmdCountBadge">0 دستور</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- محتوای اصلی اپلیکیشن -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-3 pb-28">
+
+        <!-- تب ۱: جستجو و دیکشنری -->
+        <section id="tab-search" class="tab-view space-y-3">
+            <!-- باکس جستجوی دوطرفه -->
+            <div class="relative">
+                <div class="absolute inset-y-0 right-3.5 flex items-center pointer-events-none text-terminal-muted">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <input
+                    id="searchInput"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="نام دستور (rmdir) یا هدف فارسی (پاک کردن دایرکتوری)..."
+                    class="w-full bg-terminal-surface border border-terminal-border focus:border-terminal-green focus:ring-2 focus:ring-terminal-green/20 rounded-2xl py-3.5 pr-11 pl-10 text-sm text-terminal-text placeholder-terminal-muted outline-none transition-all"
+                >
+                <button
+                    id="clearSearchBtn"
+                    type="button"
+                    class="hidden absolute inset-y-0 left-3 flex items-center text-terminal-muted hover:text-terminal-text transition-colors"
+                    aria-label="پاک کردن جستجو"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- چیپ‌های فیلتر سطح و دسته‌بندی -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="filterChipsContainer">
+                <!-- به صورت داینامیک پر می‌شود -->
+            </div>
+
+            <!-- اطلاعات نتیجه جستجو -->
+            <div class="flex items-center justify-between text-xs text-terminal-muted px-1">
+                <span id="resultsSummary">در حال نمایش همه دستورات</span>
+                <button id="resetFiltersBtn" class="hidden text-terminal-cyan hover:underline">حذف فیلترها</button>
+            </div>
+
+            <!-- لیست کارت‌های دستورات -->
+            <div id="commandsList" class="grid grid-cols-1 gap-2.5">
+                <!-- کارت‌ها اینجا رندر می‌شوند -->
+            </div>
+
+            <!-- حالت خالی (نتیجه‌ای یافت نشد) -->
+            <div id="emptySearchState" class="hidden text-center py-12 px-4 bg-terminal-surface/50 border border-dashed border-terminal-border rounded-2xl">
+                <div class="text-3xl mb-3">🔍</div>
+                <h3 class="font-semibold text-terminal-text mb-1">دستوری پیدا نشد!</h3>
+                <p class="text-xs text-terminal-muted mb-4">می‌توانید با عبارت ساده‌تری جستجو کنید یا این دستور را به دیتابیس اضافه کنید.</p>
+                <button onclick="switchTab('add')" class="px-4 py-2 rounded-xl bg-terminal-green/15 text-terminal-green border border-terminal-green/30 text-xs font-medium hover:bg-terminal-green/25 transition">
+                    + افزودن دستور جدید
+                </button>
+            </div>
+        </section>
+
+        <!-- تب ۲: نشان‌شده‌ها (بوکمارک) -->
+        <section id="tab-bookmarks" class="tab-view hidden space-y-3">
+            <div class="flex items-center justify-between mb-1">
+                <h2 class="text-base font-bold flex items-center gap-2">
+                    <span class="text-terminal-amber">★</span>
+                    <span>دستورات نشان‌شده</span>
+                </h2>
+                <span id="bookmarksCount" class="text-xs text-terminal-muted">0 مورد</span>
+            </div>
+            <div id="bookmarksList" class="grid grid-cols-1 gap-2.5"></div>
+            <div id="emptyBookmarksState" class="hidden text-center py-14 px-4 bg-terminal-surface/50 border border-dashed border-terminal-border rounded-2xl">
+                <div class="text-3xl mb-3">☆</div>
+                <h3 class="font-semibold text-terminal-text mb-1">هنوز دستوری نشان نکرده‌اید</h3>
+                <p class="text-xs text-terminal-muted">روی آیکون ستاره کنار هر دستور بزنید تا برای دسترسی سریع اینجا ذخیره شود.</p>
+            </div>
+        </section>
+
+        <!-- تب ۳: افزودن / ویرایش دستور -->
+        <section id="tab-add" class="tab-view hidden space-y-4">
+            <div class="bg-terminal-surface border border-terminal-border rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-base font-bold" id="formTitle">افزودن دستور جدید</h2>
+                    <button id="cancelEditBtn" class="hidden text-xs text-terminal-red hover:underline" onclick="resetForm()">انصراف از ویرایش</button>
+                </div>
+
+                <form id="commandForm" class="space-y-3.5">
+                    <input type="hidden" id="editOriginalId" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-terminal-muted mb-1">نام دستور (انگلیسی) *</label>
+                            <input id="f_name" type="text" required placeholder="مثال: rsync" class="ltr-code w-full bg-terminal-bg border border-terminal-border focus:border-terminal-green rounded-xl px-3 py-2.5 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-terminal-muted mb-1">سطح LPIC *</label>
+                            <select id="f_level" required class="w-full bg-terminal-bg border border-terminal-border focus:border-terminal-green rounded-xl px-3 py-2.5 text-sm outline-none">
+                                <option value="LPIC-1">LPIC-1 (پایه و ضروری)</option>
+                                <option value="LPIC-2">LPIC-2 (پیشرفته و مدیریت)</option>
+                                <option value="LPIC-3">LPIC-3 / Security (حرفه‌ای)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-terminal-muted mb-1">دسته‌بندی *</label>
+                            <select id="f_category" required class="w-full bg-terminal-bg border border-terminal-border focus:border-terminal-green rounded-xl px-3 py-2.5 text-sm outline-none">
+                                <option value="مدیریت فایل">مدیریت فایل</option>
+                                <option value="شبکه و امنیت">شبکه و امنیت</option>
+                                <option value="سرویس‌ها و کرنل">سرویس‌ها و کرنل</option>
+                                <option value="متن و پردازش">متن و پردازش</option>
+                                <option value="کاربران و دسترسی">کاربران و دسترسی</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-terminal-muted mb-1">سینتکس کلی</label>
+                            <input id="f_syntax" type="text" placeholder="command [options] args" class="ltr-code w-full bg-terminal-bg border border-terminal-border focus:border-terminal-green rounded-xl px-3 py-2.5 text-sm outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-terminal-muted mb-1">تعریف کوتاه فارسی *</label>
+                        <input id="f_summary" type="text" required placeholder="مثال: همگام‌سازی و انتقال فایل‌ها و پوشه‌ها به صورت بهینه" class="w-full bg-terminal-bg border border-terminal-border focus:border-terminal-green rounded-xl px-3 py-2.5 text-sm outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-terminal-muted mb-1">کلمات کلیدی سرچ معکوس (با ویرگول جدا کنید) *</label>
+                        <input id="f_keywords" type="text" required placeholder="مثال: سینک کردن، بکاپ، انتقال فایل، کپی از راه دور" class="w-full bg-terminal-bg border border-terminal-border focus:border-terminal-green rounded-xl px-3 py-2.5 text-sm outline-none">
+                        <p class="text-[10px] text-terminal-muted mt-1">هر چه مترادف‌های فارسی بیشتری بنویسید، سرچ معکوس دقیق‌تر کار می‌کند.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-terminal-muted mb-1">سوییچ‌ها / پرچم‌ها (هر خط یک مورد به فرمت: <span class="ltr-code">-flag : توضیح</span>)</label>
+                        <textarea id="f_options" rows="3" placeholder="-a : حالت آرشیو&#10;-v : نمایش جزئیات&#10;-z : فشرده‌سازی حین انتقال" class="w-full bg-terminal-bg border border-terminal-border focus:border-terminal-green rounded-xl px-3 py-2 text-xs leading-relaxed outline-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-terminal-muted mb-1">مثال‌های واقعی (هر خط به فرمت: <span class="ltr-code">دستور || توضیح فارسی</span>)</label>
+                        <textarea id="f_examples" rows="3" placeholder="rsync -avz ./src/ user@host:/backup/ || همگام‌سازی پوشه محلی با سرور" class="w-full bg-terminal-bg border border-terminal-border focus:border-terminal-green rounded-xl px-3 py-2 text-xs leading-relaxed outline-none"></textarea>
+                    </div>
+
+                    <button type="submit" id="saveCmdBtn" class="w-full py-3 rounded-xl bg-terminal-green text-terminal-bg font-bold text-sm hover:brightness-110 active:scale-[0.99] transition">
+                        ذخیره دستور در دیتابیس
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- تب ۴: تنظیمات، آپدیت و پشتیبان‌گیری -->
+        <section id="tab-settings" class="tab-view hidden space-y-4">
+            <!-- کارت وضعیت نسخه -->
+            <div class="bg-terminal-surface border border-terminal-border rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-bold">وضعیت دیتابیس لینوکس‌دیکت</h2>
+                    <span class="ltr-code text-xs px-2 py-0.5 rounded-full bg-terminal-green/15 text-terminal-green border border-terminal-green/30" id="settingsVersion">v1.0.0</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-terminal-bg border border-terminal-border rounded-xl p-2.5">
+                        <div class="text-lg font-bold text-terminal-green" id="statTotal">0</div>
+                        <div class="text-[11px] text-terminal-muted">کل دستورات</div>
+                    </div>
+                    <div class="bg-terminal-bg border border-terminal-border rounded-xl p-2.5">
+                        <div class="text-lg font-bold text-terminal-amber" id="statBookmarks">0</div>
+                        <div class="text-[11px] text-terminal-muted">نشان‌شده</div>
+                    </div>
+                    <div class="bg-terminal-bg border border-terminal-border rounded-xl p-2.5">
+                        <div class="text-lg font-bold text-terminal-cyan" id="statCustom">0</div>
+                        <div class="text-[11px] text-terminal-muted">افزوده‌شده/ویرایش</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- کارت Export / Import JSON -->
+            <div class="bg-terminal-surface border border-terminal-border rounded-2xl p-4 space-y-4">
+                <div>
+                    <h3 class="text-sm font-bold mb-1">به‌روزرسانی و پشتیبان‌گیری (JSON)</h3>
+                    <p class="text-xs text-terminal-muted leading-relaxed">می‌توانید کل دیتابیس را به عنوان فایل JSON خروجی بگیرید یا یک فایل JSON جدید/آپدیت‌شده را وارد کنید تا برنامه بدون نیاز به کدنویسی به‌روز شود.</p>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportDatabase()" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-terminal-cyan/15 text-terminal-cyan border border-terminal-cyan/30 text-xs font-semibold hover:bg-terminal-cyan/25 transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        خروجی گرفتن (Export)
+                    </button>
+                    <button onclick="copyDatabaseJson()" class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl bg-terminal-elevated text-terminal-text border border-terminal-border text-xs font-semibold hover:border-terminal-muted transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        کپی JSON در کلیپ‌بورد
+                    </button>
+                </div>
+
+                <div class="border-t border-terminal-border pt-4 space-y-3">
+                    <label class="block text-xs font-semibold">وارد کردن دیتابیس / آپدیت (Import JSON)</label>
+                    <div class="flex items-center gap-3 text-xs">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" name="importMode" value="merge" checked class="accent-terminal-green">
+                            <span>ادغام با فعلی (Merge)</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" name="importMode" value="replace" class="accent-terminal-red">
+                            <span>جایگزینی کامل (Replace)</span>
+                        </label>
+                    </div>
+                    <input type="file" id="importFileInput" accept=".json,application/json" class="block w-full text-xs text-terminal-muted file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-terminal-border file:text-xs file:font-semibold file:bg-terminal-elevated file:text-terminal-text hover:file:border-terminal-green cursor-pointer">
+                </div>
+            </div>
+
+            <!-- کارت بازنشانی -->
+            <div class="bg-terminal-surface border border-terminal-red/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-sm font-bold text-terminal-red">بازنشانی به پیش‌فرض کارخانه</h3>
+                    <p class="text-[11px] text-terminal-muted mt-0.5">تمامی تغییرات دستی و دستورات اضافه‌شده پاک و دیتابیس اصلی بازیابی می‌شود.</p>
+                </div>
+                <button onclick="openResetConfirm()" class="shrink-0 px-3.5 py-2 rounded-xl bg-terminal-red/15 text-terminal-red border border-terminal-red/40 text-xs font-semibold hover:bg-terminal-red/25 transition">
+                    بازنشانی
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- نوار ناوبری پایین (Bottom Navigation Bar) -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-terminal-surface/95 backdrop-blur-md border-t border-terminal-border pb-safe">
+        <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+            <button data-tab="search" onclick="switchTab('search')" class="nav-btn flex flex-col items-center justify-center gap-1 text-terminal-green transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <span class="text-[10px] font-medium">دیکشنری</span>
+            </button>
+            <button data-tab="bookmarks" onclick="switchTab('bookmarks')" class="nav-btn flex flex-col items-center justify-center gap-1 text-terminal-muted hover:text-terminal-text transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                <span class="text-[10px] font-medium">نشان‌شده‌ها</span>
+            </button>
+            <button data-tab="add" onclick="switchTab('add')" class="nav-btn flex flex-col items-center justify-center gap-1 text-terminal-muted hover:text-terminal-text transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span class="text-[10px] font-medium">افزودن</span>
+            </button>
+            <button data-tab="settings" onclick="switchTab('settings')" class="nav-btn flex flex-col items-center justify-center gap-1 text-terminal-muted hover:text-terminal-text transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span class="text-[10px] font-medium">تنظیمات</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- مودال نمایش جزئیات دیکشنری‌مانند دستور -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-2xl max-h-[90vh] bg-terminal-surface border border-terminal-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-fade-up">
+            <!-- هدر مودال -->
+            <div class="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-terminal-border bg-terminal-elevated/60">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 id="m_name" class="ltr-code text-2xl font-bold text-terminal-green"></h2>
+                        <span id="m_level" class="text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
+                        <span id="m_category" class="text-[10px] px-2 py-0.5 rounded-full bg-terminal-bg border border-terminal-border text-terminal-muted"></span>
+                    </div>
+                    <p id="m_summary" class="text-sm text-terminal-text/90"></p>
+                </div>
+                <button onclick="closeDetailModal()" class="p-2 rounded-xl bg-terminal-bg border border-terminal-border text-terminal-muted hover:text-terminal-text transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- بدنه اسکرول‌شونده مودال -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+                <!-- سینتکس کلی -->
+                <div>
+                    <h3 class="text-xs font-bold text-terminal-muted mb-1.5">سینتکس کلی</h3>
+                    <div class="flex items-center justify-between gap-2 bg-terminal-bg border border-terminal-border rounded-xl p-3">
+                        <code id="m_syntax" class="ltr-code text-xs sm:text-sm text-terminal-cyan break-all"></code>
+                        <button id="m_copySyntaxBtn" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-terminal-elevated border border-terminal-border hover:border-terminal-cyan text-terminal-text transition">کپی</button>
+                    </div>
+                </div>
+
+                <!-- سوییچ‌ها -->
+                <div id="m_optionsWrap">
+                    <h3 class="text-xs font-bold text-terminal-muted mb-2">سوییچ‌ها و پرچم‌های پرکاربرد</h3>
+                    <div id="m_options" class="bg-terminal-bg border border-terminal-border rounded-xl divide-y divide-terminal-border/70"></div>
+                </div>
+
+                <!-- مثال‌های واقعی -->
+                <div id="m_examplesWrap">
+                    <h3 class="text-xs font-bold text-terminal-muted mb-2">مثال‌های واقعی و کاربردی</h3>
+                    <div id="m_examples" class="space-y-2.5"></div>
+                </div>
+
+                <!-- تگ‌های سرچ معکوس -->
+                <div>
+                    <h3 class="text-xs font-bold text-terminal-muted mb-2">کلمات کلیدی سرچ معکوس</h3>
+                    <div id="m_keywords" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- فوتر اکشن‌های مودال -->
+            <div class="flex items-center justify-between gap-2 p-3.5 border-t border-terminal-border bg-terminal-elevated/60">
+                <div class="flex items-center gap-2">
+                    <button id="m_bookmarkBtn" class="px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition"></button>
+                    <button id="m_editBtn" class="px-3 py-2 rounded-xl bg-terminal-bg border border-terminal-border text-xs font-semibold text-terminal-cyan hover:border-terminal-cyan transition">ویرایش</button>
+                </div>
+                <button id="m_deleteBtn" class="px-3 py-2 rounded-xl bg-terminal-red/10 border border-terminal-red/30 text-xs font-semibold text-terminal-red hover:bg-terminal-red/20 transition">حذف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تایید (جایگزین confirm) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm bg-terminal-surface border border-terminal-border rounded-2xl p-5 space-y-4 animate-fade-up">
+            <h3 id="confirmTitle" class="text-base font-bold">تایید عملیات</h3>
+            <p id="confirmMessage" class="text-xs text-terminal-muted leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-terminal-elevated border border-terminal-border text-xs font-medium">انصراف</button>
+                <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-terminal-red text-white text-xs font-bold">تایید</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast اعلان -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-terminal-elevated border border-terminal-green/50 text-xs font-medium text-terminal-text shadow-xl transition-all"></div>
+
+    <script>
+        // ==========================================
+        // تنظیمات و دیتابیس پیش‌فرض (LPIC-1, LPIC-2, LPIC-3)
+        // ==========================================
+        const APP_VERSION = "1.0.0";
+        const STORAGE_KEY_DB = "linuxdict_commands_v1";
+        const STORAGE_KEY_BOOKMARKS = "linuxdict_bookmarks_v1";
+
+        const DEFAULT_COMMANDS = [
+            // ---------- LPIC-1 ----------
+            {
+                id: "ls", name: "ls", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "نمایش لیست فایل‌ها و دایرکتوری‌های موجود در یک مسیر",
+                syntax: "ls [options] [file/dir]",
+                options: [
+                    { flag: "-l", desc: "نمایش جزئیات کامل (دسترسی‌ها، مالک، حجم و تاریخ)" },
+                    { flag: "-a", desc: "نمایش تمام فایل‌ها از جمله فایل‌های مخفی (شروع با نقطه)" },
+                    { flag: "-h", desc: "نمایش حجم فایل‌ها به صورت خوانا برای انسان (KB, MB, GB)" },
+                    { flag: "-t", desc: "مرتب‌سازی بر اساس زمان آخرین تغییر" }
+                ],
+                examples: [
+                    { cmd: "ls -lah", desc: "لیست کامل همراه با فایل‌های مخفی و حجم خوانا" },
+                    { cmd: "ls -lt /var/log", desc: "نمایش جدیدترین فایل‌های لاگ در بالای لیست" }
+                ],
+                keywords: ["لیست فایل", "نمایش پوشه", "فایل های مخفی", "دیدن محتوای دایرکتوری", "مرتب سازی فایل"]
+            },
+            {
+                id: "cd", name: "cd", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "تغییر دایرکتوری فعلی و جابه‌جایی بین پوشه‌ها",
+                syntax: "cd [directory]",
+                options: [
+                    { flag: "~", desc: "رفتن به دایرکتوری خانگی (Home) کاربر فعلی" },
+                    { flag: "-", desc: "بازگشت به دایرکتوری قبلی" },
+                    { flag: "..", desc: "رفتن به یک سطح بالاتر (پوشه والد)" }
+                ],
+                examples: [
+                    { cmd: "cd /etc/nginx", desc: "رفتن به پوشه تنظیمات Nginx" },
+                    { cmd: "cd -", desc: "برگشت سریع به مسیر قبلی" }
+                ],
+                keywords: ["تغییر مسیر", "رفتن به پوشه", "عوض کردن دایرکتوری", "جابجایی بین فولدرها", "بازگشت"]
+            },
+            {
+                id: "pwd", name: "pwd", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "چاپ مسیر کامل دایرکتوری فعلی که در آن قرار دارید",
+                syntax: "pwd [options]",
+                options: [
+                    { flag: "-P", desc: "نمایش مسیر واقعی بدون دنبال کردن لینک‌های نمادین (symlink)" }
+                ],
+                examples: [
+                    { cmd: "pwd", desc: "نمایش مسیر فعلی در ترمینال" }
+                ],
+                keywords: ["مسیر فعلی", "کجا هستم", "آدرس پوشه فعلی", "دایرکتوری جاری"]
+            },
+            {
+                id: "mkdir", name: "mkdir", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "ساخت یک یا چند دایرکتوری (پوشه) جدید",
+                syntax: "mkdir [options] directory...",
+                options: [
+                    { flag: "-p", desc: "ساخت دایرکتوری‌های والد به صورت خودکار در صورت نبودن" },
+                    { flag: "-m", desc: "تعیین سطح دسترسی هنگام ساخت دایرکتوری" }
+                ],
+                examples: [
+                    { cmd: "mkdir -p projects/linux/scripts", desc: "ساخت چند پوشه تو در تو به صورت یکجا" },
+                    { cmd: "mkdir -m 700 secret_dir", desc: "ساخت پوشه با دسترسی فقط برای مالک" }
+                ],
+                keywords: ["ساخت پوشه", "ایجاد دایرکتوری", "ساخت فولدر جدید", "ایجاد مسیر تو در تو"]
+            },
+            {
+                id: "rmdir", name: "rmdir", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "حذف کردن یک دایرکتوری خالی",
+                syntax: "rmdir [options] directory...",
+                options: [
+                    { flag: "-p", desc: "حذف دایرکتوری و پوشه‌های والد خالی آن" },
+                    { flag: "-v", desc: "نمایش پیام تایید برای هر دایرکتوری حذف‌شده" }
+                ],
+                examples: [
+                    { cmd: "rmdir old_folder", desc: "حذف پوشه خالی با نام old_folder" },
+                    { cmd: "rmdir -p a/b/c", desc: "حذف c و سپس b و a اگر خالی باشند" }
+                ],
+                keywords: ["پاک کردن دایرکتوری", "حذف پوشه خالی", "دایرکتوری خالی", "حذف فولدر", "پاک کردن پوشه"]
+            },
+            {
+                id: "rm", name: "rm", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "حذف فایل‌ها و دایرکتوری‌ها (حتی غیرخالی)",
+                syntax: "rm [options] file/dir...",
+                options: [
+                    { flag: "-r", desc: "حذف بازگشتی دایرکتوری و تمام محتویات آن" },
+                    { flag: "-f", desc: "حذف اجباری بدون پرسیدن سوال یا نمایش خطا" },
+                    { flag: "-i", desc: "پرسیدن سوال قبل از حذف هر فایل" }
+                ],
+                examples: [
+                    { cmd: "rm -i notes.txt", desc: "حذف فایل با گرفتن تاییدیه" },
+                    { cmd: "rm -rf temp_build/", desc: "حذف کامل و اجباری پوشه و محتویات آن" }
+                ],
+                keywords: ["حذف فایل", "پاک کردن فایل", "پاک کردن دایرکتوری", "حذف پوشه غیرخالی", "دلیت"]
+            },
+            {
+                id: "cp", name: "cp", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "کپی کردن فایل‌ها و دایرکتوری‌ها",
+                syntax: "cp [options] source destination",
+                options: [
+                    { flag: "-r", desc: "کپی کردن دایرکتوری‌ها به صورت بازگشتی" },
+                    { flag: "-a", desc: "حالت آرشیو (حفظ تمام دسترسی‌ها، مالکیت و لینک‌ها)" },
+                    { flag: "-i", desc: "هشدار قبل از بازنویسی فایل موجود در مقصد" }
+                ],
+                examples: [
+                    { cmd: "cp -a /etc/nginx /backup/nginx", desc: "بکاپ‌گیری دقیق از پوشه با حفظ دسترسی‌ها" },
+                    { cmd: "cp file1.txt file2.txt", desc: "کپی کردن فایل با نام جدید" }
+                ],
+                keywords: ["کپی کردن", "کپی فایل", "کپی پوشه", "نسخه پشتیبان", "تکثیر"]
+            },
+            {
+                id: "mv", name: "mv", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "جابه‌جایی (Move) یا تغییر نام (Rename) فایل‌ها و پوشه‌ها",
+                syntax: "mv [options] source destination",
+                options: [
+                    { flag: "-i", desc: "تایید قبل از بازنویسی فایل مقصد" },
+                    { flag: "-v", desc: "نمایش جزئیات عملیات جابه‌جایی" }
+                ],
+                examples: [
+                    { cmd: "mv oldname.txt newname.txt", desc: "تغییر نام یک فایل" },
+                    { cmd: "mv *.log /var/log/archive/", desc: "انتقال تمام فایل‌های لاگ به پوشه آرشیو" }
+                ],
+                keywords: ["تغییر نام", "جابجایی فایل", "انتقال فایل", "ری‌نیم", "کات کردن"]
+            },
+            {
+                id: "touch", name: "touch", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "ساخت فایل خالی جدید یا به‌روزرسانی زمان آخرین تغییر فایل",
+                syntax: "touch [options] file...",
+                options: [
+                    { flag: "-c", desc: "فقط در صورت وجود فایل زمان آن را تغییر دهد (فایل جدید نسازد)" }
+                ],
+                examples: [
+                    { cmd: "touch index.html", desc: "ساخت یک فایل خالی جدید" },
+                    { cmd: "touch file{1..5}.txt", desc: "ساخت همزمان ۵ فایل خالی" }
+                ],
+                keywords: ["ساخت فایل جدید", "ایجاد فایل خالی", "تغییر تاریخ فایل", "تاچ"]
+            },
+            {
+                id: "find", name: "find", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "جستجوی پیشرفته فایل‌ها و دایرکتوری‌ها بر اساس نام، نوع، حجم، دسترسی و زمان",
+                syntax: "find [path] [criteria] [action]",
+                options: [
+                    { flag: "-name", desc: "جستجو بر اساس نام (حساس به حروف بزرگ و کوچک)" },
+                    { flag: "-iname", desc: "جستجو بر اساس نام بدون حساسیت به حروف" },
+                    { flag: "-type f / d", desc: "فیلتر فقط فایل‌ها (f) یا فقط دایرکتوری‌ها (d)" },
+                    { flag: "-size +100M", desc: "پیدا کردن فایل‌های بزرگتر از ۱۰۰ مگابایت" },
+                    { flag: "-exec ... \\;", desc: "اجرای یک دستور روی فایل‌های پیدا شده" }
+                ],
+                examples: [
+                    { cmd: "find /var/log -name '*.log' -mtime +7", desc: "یافتن لاگ‌های قدیمی‌تر از ۷ روز" },
+                    { cmd: "find . -type f -size +50M", desc: "پیدا کردن فایل‌های حجیم‌تر از ۵۰ مگابایت" }
+                ],
+                keywords: ["پیدا کردن فایل", "جستجوی فایل", "سرچ در سیستم", "فایل های حجیم", "جستجو"]
+            },
+            {
+                id: "locate", name: "locate", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "جستجوی بسیار سریع فایل‌ها با استفاده از دیتابیس ایندکس‌شده سیستم",
+                syntax: "locate [options] pattern",
+                options: [
+                    { flag: "-i", desc: "جستجو بدون حساسیت به حروف بزرگ و کوچک" },
+                    { flag: "-c", desc: "فقط نمایش تعداد نتایج پیدا شده" }
+                ],
+                examples: [
+                    { cmd: "locate -i sshd_config", desc: "یافتن سریع مسیر فایل تنظیمات SSH" }
+                ],
+                keywords: ["پیدا کردن سریع فایل", "جستجوی ایندکس شده", "آدرس فایل"]
+            },
+            {
+                id: "grep", name: "grep", level: "LPIC-1", category: "متن و پردازش",
+                summary: "جستجوی یک الگو یا عبارت منظم (Regex) درون متن یا فایل‌ها",
+                syntax: "grep [options] pattern [file...]",
+                options: [
+                    { flag: "-i", desc: "نادیده گرفتن بزرگی و کوچکی حروف" },
+                    { flag: "-r", desc: "جستجوی بازگشتی در تمام فایل‌های یک دایرکتوری" },
+                    { flag: "-v", desc: "نمایش خطوطی که شامل الگو نیستند (معکوس)" },
+                    { flag: "-n", desc: "نمایش شماره خط هر نتیجه" },
+                    { flag: "-E", desc: "پشتیبانی از عبارات منظم گسترده (Extended Regex)" }
+                ],
+                examples: [
+                    { cmd: "grep -rn 'ERROR' /var/log/nginx/", desc: "یافتن تمام خطاها همراه با شماره خط در لاگ‌ها" },
+                    { cmd: "ps aux | grep sshd", desc: "فیلتر کردن پروسه‌های مرتبط با SSH" }
+                ],
+                keywords: ["جستجو در متن", "پیدا کردن کلمه در فایل", "فیلتر کردن خروجی", "سرچ متن", "رگولار اکسپرشن"]
+            },
+            {
+                id: "sed", name: "sed", level: "LPIC-1", category: "متن و پردازش",
+                summary: "ویرایشگر جریانی (Stream Editor) برای جایگزینی، حذف و تغییر متن بدون باز کردن فایل",
+                syntax: "sed [options] 'script' file",
+                options: [
+                    { flag: "-i", desc: "اعمال تغییرات به صورت مستقیم روی فایل اصلی" },
+                    { flag: "-e", desc: "اجرای چندین دستور sed به صورت همزمان" }
+                ],
+                examples: [
+                    { cmd: "sed -i 's/old/new/g' config.txt", desc: "جایگزینی تمام کلمات old با new در فایل" },
+                    { cmd: "sed '/^#/d' /etc/ssh/sshd_config", desc: "حذف تمام خطوط کامنت‌شده از خروجی" }
+                ],
+                keywords: ["جایگزینی متن", "ویرایش فایل از ترمینال", "حذف خط", "تغییر کلمه در فایل"]
+            },
+            {
+                id: "awk", name: "awk", level: "LPIC-1", category: "متن و پردازش",
+                summary: "ابزار و زبان قدرتمند برای پردازش و گزارش‌گیری از متن‌های ستونی",
+                syntax: "awk 'pattern {action}' file",
+                options: [
+                    { flag: "-F", desc: "تعیین جداکننده ستون‌ها (پیش‌فرض فاصله)" }
+                ],
+                examples: [
+                    { cmd: "awk -F: '{print $1}' /etc/passwd", desc: "استخراج فقط نام کاربران سیستم" },
+                    { cmd: "df -h | awk '{print $1, $5}'", desc: "نمایش نام دیسک و درصد پر بودن آن" }
+                ],
+                keywords: ["پردازش ستون", "استخراج ستون", "گزارش گیری از متن", "فیلتر ستونی"]
+            },
+            {
+                id: "cut", name: "cut", level: "LPIC-1", category: "متن و پردازش",
+                summary: "برش و استخراج ستون‌ها یا بخش‌های مشخصی از هر خط فایل",
+                syntax: "cut [options] file",
+                options: [
+                    { flag: "-d", desc: "مشخص کردن کاراکتر جداکننده (delimiter)" },
+                    { flag: "-f", desc: "انتخاب شماره فیلد/ستون مورد نظر" },
+                    { flag: "-c", desc: "انتخاب بر اساس شماره کاراکتر" }
+                ],
+                examples: [
+                    { cmd: "cut -d: -f1,7 /etc/passwd", desc: "نمایش نام کاربری و شل هر کاربر" }
+                ],
+                keywords: ["برش متن", "جدا کردن ستون", "استخراج فیلد"]
+            },
+            {
+                id: "sort", name: "sort", level: "LPIC-1", category: "متن و پردازش",
+                summary: "مرتب‌سازی خطوط یک فایل یا خروجی به صورت الفبایی یا عددی",
+                syntax: "sort [options] file",
+                options: [
+                    { flag: "-n", desc: "مرتب‌سازی عددی (Numeric)" },
+                    { flag: "-r", desc: "مرتب‌سازی معکوس (نزولی)" },
+                    { flag: "-u", desc: "حذف خطوط تکراری هنگام مرتب‌سازی" }
+                ],
+                examples: [
+                    { cmd: "du -sh * | sort -hr", desc: "مرتب‌سازی پوشه‌ها از بزرگ‌ترین به کوچک‌ترین" }
+                ],
+                keywords: ["مرتب سازی متن", "سورت کردن", "مرتب کردن عددی"]
+            },
+            {
+                id: "uniq", name: "uniq", level: "LPIC-1", category: "متن و پردازش",
+                summary: "حذف یا شمارش خطوط تکراریِ مجاور هم در یک متن مرتب‌شده",
+                syntax: "uniq [options] file",
+                options: [
+                    { flag: "-c", desc: "شمارش تعداد تکرار هر خط" },
+                    { flag: "-d", desc: "نمایش فقط خطوطی که تکرار شده‌اند" }
+                ],
+                examples: [
+                    { cmd: "sort ips.txt | uniq -c | sort -nr", desc: "شمارش پرتکرارترین IPها" }
+                ],
+                keywords: ["حذف تکراری", "شمارش تکرار", "یونیک", "خطوط تکراری"]
+            },
+            {
+                id: "wc", name: "wc", level: "LPIC-1", category: "متن و پردازش",
+                summary: "شمارش تعداد خطوط، کلمات و بایت‌های یک فایل یا خروجی",
+                syntax: "wc [options] file",
+                options: [
+                    { flag: "-l", desc: "فقط شمارش تعداد خطوط" },
+                    { flag: "-w", desc: "فقط شمارش تعداد کلمات" },
+                    { flag: "-c", desc: "فقط شمارش تعداد بایت‌ها" }
+                ],
+                examples: [
+                    { cmd: "wc -l /etc/passwd", desc: "شمارش تعداد کل کاربران سیستم" }
+                ],
+                keywords: ["شمارش خط", "تعداد خطوط فایل", "شمارش کلمات", "حجم متن"]
+            },
+            {
+                id: "head", name: "head", level: "LPIC-1", category: "متن و پردازش",
+                summary: "نمایش خطوط ابتدایی یک فایل (پیش‌فرض ۱۰ خط اول)",
+                syntax: "head [options] file",
+                options: [
+                    { flag: "-n NUM", desc: "نمایش NUM خط از ابتدای فایل" }
+                ],
+                examples: [
+                    { cmd: "head -n 20 access.log", desc: "نمایش ۲۰ خط اول فایل لاگ" }
+                ],
+                keywords: ["خطوط اول فایل", "ابتدای فایل", "دیدن سر فایل"]
+            },
+            {
+                id: "tail", name: "tail", level: "LPIC-1", category: "متن و پردازش",
+                summary: "نمایش خطوط انتهایی فایل و پایش زنده (Live) لاگ‌ها",
+                syntax: "tail [options] file",
+                options: [
+                    { flag: "-n NUM", desc: "نمایش NUM خط آخر فایل" },
+                    { flag: "-f", desc: "دنبال کردن زنده تغییرات فایل (Follow)" }
+                ],
+                examples: [
+                    { cmd: "tail -f /var/log/syslog", desc: "مانیتورینگ لحظه‌ای لاگ سیستم" },
+                    { cmd: "tail -n 50 error.log", desc: "مشاهده ۵۰ خط آخر فایل خطا" }
+                ],
+                keywords: ["لاگ زنده", "مانیتور لاگ", "خطوط آخر فایل", "انتهای فایل"]
+            },
+            {
+                id: "cat", name: "cat", level: "LPIC-1", category: "متن و پردازش",
+                summary: "خواندن محتوای فایل‌ها و ترکیب آن‌ها با یکدیگر در خروجی استاندارد",
+                syntax: "cat [options] file...",
+                options: [
+                    { flag: "-n", desc: "شماره‌گذاری تمام خطوط خروجی" }
+                ],
+                examples: [
+                    { cmd: "cat /etc/os-release", desc: "مشاهده نسخه سیستم‌عامل لینوکس" }
+                ],
+                keywords: ["خواندن فایل", "نمایش محتوای فایل", "ترکیب فایل ها"]
+            },
+            {
+                id: "less", name: "less", level: "LPIC-1", category: "متن و پردازش",
+                summary: "مشاهده صفحه‌به‌صفحه فایل‌های متنی بزرگ با قابلیت جستجو و اسکرول",
+                syntax: "less [options] file",
+                options: [
+                    { flag: "/pattern", desc: "جستجو به سمت جلو در داخل فایل بازشده" },
+                    { flag: "q", desc: "خروج از محیط less" }
+                ],
+                examples: [
+                    { cmd: "less /var/log/dmesg", desc: "بررسی راحت لاگ بوت سیستم" }
+                ],
+                keywords: ["خواندن فایل بزرگ", "نمایش صفحه به صفحه", "اسکرول فایل"]
+            },
+            {
+                id: "chmod", name: "chmod", level: "LPIC-1", category: "کاربران و دسترسی",
+                summary: "تغییر سطح دسترسی (Read, Write, Execute) فایل‌ها و دایرکتوری‌ها",
+                syntax: "chmod [options] mode file...",
+                options: [
+                    { flag: "-R", desc: "اعمال تغییر دسترسی به صورت بازگشتی روی پوشه و محتویاتش" },
+                    { flag: "+x", desc: "دادن مجوز اجرا (Execute) به فایل یا اسکریپت" },
+                    { flag: "755 / 644", desc: "کد عددی رایج برای پوشه‌ها/اسکریپت‌ها و فایل‌ها" }
+                ],
+                examples: [
+                    { cmd: "chmod +x backup.sh", desc: "قابل اجرا کردن یک اسکریپت شل" },
+                    { cmd: "chmod 600 ~/.ssh/id_rsa", desc: "امن‌سازی کلید خصوصی SSH" }
+                ],
+                keywords: ["تغییر دسترسی", "مجوز فایل", "پرمیشن", "قابل اجرا کردن اسکریپت", "دسترسی خواندن و نوشتن"]
+            },
+            {
+                id: "chown", name: "chown", level: "LPIC-1", category: "کاربران و دسترسی",
+                summary: "تغییر مالک (User) و گروه (Group) یک فایل یا دایرکتوری",
+                syntax: "chown [options] user[:group] file...",
+                options: [
+                    { flag: "-R", desc: "تغییر مالکیت تمام فایل‌های داخل دایرکتوری" }
+                ],
+                examples: [
+                    { cmd: "chown -R www-data:www-data /var/www/html", desc: "تغییر مالکیت پوشه وب‌سایت به کاربر وب‌سرور" }
+                ],
+                keywords: ["تغییر مالک", "تغییر صاحب فایل", "تغییر گروه فایل", "اونرشیپ"]
+            },
+            {
+                id: "useradd", name: "useradd", level: "LPIC-1", category: "کاربران و دسترسی",
+                summary: "ایجاد یک حساب کاربری جدید در سیستم لینوکس",
+                syntax: "useradd [options] username",
+                options: [
+                    { flag: "-m", desc: "ساخت خودکار دایرکتوری Home برای کاربر" },
+                    { flag: "-s", desc: "تعیین شل پیش‌فرض کاربر (مثلاً /bin/bash)" },
+                    { flag: "-G", desc: "افزودن کاربر به گروه‌های فرعی" }
+                ],
+                examples: [
+                    { cmd: "sudo useradd -m -s /bin/bash -G sudo ali", desc: "ساخت کاربر جدید با پوشه خانگی و دسترسی sudo" }
+                ],
+                keywords: ["ساخت کاربر", "اضافه کردن یوزر", "ایجاد اکانت", "کاربر جدید"]
+            },
+            {
+                id: "usermod", name: "usermod", level: "LPIC-1", category: "کاربران و دسترسی",
+                summary: "ویرایش و تغییر تنظیمات یک کاربر موجود (مانند افزودن به گروه)",
+                syntax: "usermod [options] username",
+                options: [
+                    { flag: "-aG", desc: "افزودن کاربر به گروه جدید بدون حذف گروه‌های قبلی" },
+                    { flag: "-L / -U", desc: "قفل کردن (Lock) یا باز کردن قفل (Unlock) حساب" }
+                ],
+                examples: [
+                    { cmd: "sudo usermod -aG docker $USER", desc: "افزودن کاربر فعلی به گروه داکر" }
+                ],
+                keywords: ["ویرایش کاربر", "اضافه کردن به گروه", "قفل کردن یوزر", "تغییر یوزر"]
+            },
+            {
+                id: "passwd", name: "passwd", level: "LPIC-1", category: "کاربران و دسترسی",
+                summary: "تغییر رمز عبور کاربر فعلی یا سایر کاربران (توسط root)",
+                syntax: "passwd [options] [username]",
+                options: [
+                    { flag: "-l", desc: "قفل کردن پسورد کاربر" },
+                    { flag: "-S", desc: "نمایش وضعیت رمز عبور کاربر" }
+                ],
+                examples: [
+                    { cmd: "passwd", desc: "تغییر رمز عبور خودتان" },
+                    { cmd: "sudo passwd ali", desc: "تغییر رمز عبور کاربر ali" }
+                ],
+                keywords: ["تغییر رمز", "پسورد", "عوض کردن رمز عبور", "ریست پسورد"]
+            },
+            {
+                id: "tar", name: "tar", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "آرشیو کردن، فشرده‌سازی و استخراج فایل‌ها و پوشه‌ها",
+                syntax: "tar [options] archive.tar [files...]",
+                options: [
+                    { flag: "-c", desc: "ایجاد یک آرشیو جدید (Create)" },
+                    { flag: "-x", desc: "استخراج فایل‌های آرشیو (Extract)" },
+                    { flag: "-z", desc: "فشرده‌سازی با gzip (.tar.gz)" },
+                    { flag: "-f", desc: "تعیین نام فایل آرشیو" },
+                    { flag: "-v", desc: "نمایش لیست فایل‌ها حین عملیات" }
+                ],
+                examples: [
+                    { cmd: "tar -czvf backup.tar.gz /etc/nginx", desc: "آرشیو و فشرده‌سازی پوشه nginx" },
+                    { cmd: "tar -xzvf backup.tar.gz -C /tmp", desc: "استخراج فایل در پوشه /tmp" }
+                ],
+                keywords: ["فشرده کردن", "زیپ کردن", "اکسترکت کردن", "باز کردن فایل فشرده", "آرشیو", "بکاپ"]
+            },
+            {
+                id: "gzip", name: "gzip", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "فشرده‌سازی یا باز کردن فایل‌های تکی با الگوریتم DEFLATE",
+                syntax: "gzip [options] file",
+                options: [
+                    { flag: "-d", desc: "خارج کردن از حالت فشرده (معادل gunzip)" },
+                    { flag: "-k", desc: "نگه داشتن فایل اصلی پس از فشرده‌سازی" }
+                ],
+                examples: [
+                    { cmd: "gzip -k app.log", desc: "فشرده‌سازی لاگ با حفظ نسخه اصلی" }
+                ],
+                keywords: ["فشرده سازی فایل", "باز کردن gz", "کاهش حجم فایل"]
+            },
+            {
+                id: "ps", name: "ps", level: "LPIC-1", category: "سرویس‌ها و کرنل",
+                summary: "نمایش یک تصویر لحظه‌ای (Snapshot) از پروسه‌های در حال اجرای سیستم",
+                syntax: "ps [options]",
+                options: [
+                    { flag: "aux", desc: "نمایش تمام پروسه‌های سیستم همراه با مصرف CPU و RAM" },
+                    { flag: "-ef", desc: "نمایش کامل با شناسه والد (PPID)" }
+                ],
+                examples: [
+                    { cmd: "ps aux --sort=-%mem | head", desc: "نمایش پرمصرف‌ترین پروسه‌ها از نظر رم" }
+                ],
+                keywords: ["لیست برنامه های در حال اجرا", "پروسه ها", "تسک منیجر", "مصرف رم"]
+            },
+            {
+                id: "top", name: "top", level: "LPIC-1", category: "سرویس‌ها و کرنل",
+                summary: "مانیتورینگ زنده پروسه‌ها، مصرف پردازنده، حافظه و لود سیستم",
+                syntax: "top [options]",
+                options: [
+                    { flag: "M", desc: "مرتب‌سازی بر اساس مصرف حافظه (در محیط top)" },
+                    { flag: "P", desc: "مرتب‌سازی بر اساس مصرف CPU" },
+                    { flag: "k", desc: "بستن (Kill) یک پروسه با وارد کردن PID" }
+                ],
+                examples: [
+                    { cmd: "top -u www-data", desc: "پایش فقط پروسه‌های متعلق به کاربر www-data" }
+                ],
+                keywords: ["مانیتورینگ زنده", "مصرف سی پی یو", "تسک منیجر ترمینال", "لود سرور"]
+            },
+            {
+                id: "kill", name: "kill", level: "LPIC-1", category: "سرویس‌ها و کرنل",
+                summary: "ارسال سیگنال به یک پروسه برای توقف، بستن اجباری یا بارگذاری مجدد",
+                syntax: "kill [signal] PID",
+                options: [
+                    { flag: "-15 (SIGTERM)", desc: "درخواست بستن امن و محترمانه پروسه (پیش‌فرض)" },
+                    { flag: "-9 (SIGKILL)", desc: "بستن فوری و اجباری پروسه هنگ‌کرده" },
+                    { flag: "-1 (SIGHUP)", desc: "بازخوانی تنظیمات سرویس" }
+                ],
+                examples: [
+                    { cmd: "kill -9 4521", desc: "کشتن اجباری پروسه با شناسه 4521" }
+                ],
+                keywords: ["بستن برنامه", "کشتن پروسه", "توقف سرویس", "متوقف کردن برنامه هنگ کرده"]
+            },
+            {
+                id: "df", name: "df", level: "LPIC-1", category: "سرویس‌ها و کرنل",
+                summary: "گزارش فضای مصرف‌شده و آزاد دیسک‌ها و فایل‌سیستم‌های متصل‌شده",
+                syntax: "df [options]",
+                options: [
+                    { flag: "-h", desc: "نمایش حجم‌ها به صورت خوانا (GB, MB)" },
+                    { flag: "-i", desc: "بررسی تعداد inodeهای مصرف‌شده و آزاد" }
+                ],
+                examples: [
+                    { cmd: "df -h", desc: "بررسی سریع فضای خالی هارد دیسک" }
+                ],
+                keywords: ["فضای دیسک", "حافظه خالی هارد", "پر شدن دیسک", "چک کردن هارد"]
+            },
+            {
+                id: "du", name: "du", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "محاسبه فضای اشغال‌شده توسط فایل‌ها و دایرکتوری‌ها",
+                syntax: "du [options] [path]",
+                options: [
+                    { flag: "-s", desc: "فقط نمایش جمع کل حجم مسیر داده‌شده" },
+                    { flag: "-h", desc: "نمایش حجم به صورت خوانا" },
+                    { flag: "--max-depth=1", desc: "نمایش حجم پوشه‌ها فقط تا عمق ۱ سطح" }
+                ],
+                examples: [
+                    { cmd: "du -sh /var/log", desc: "دیدن حجم کل پوشه لاگ‌ها" }
+                ],
+                keywords: ["حجم پوشه", "فهمیدن حجم دایرکتوری", "کجا فضا گرفته", "اندازه فولدر"]
+            },
+            {
+                id: "mount", name: "mount", level: "LPIC-1", category: "سرویس‌ها و کرنل",
+                summary: "متصل کردن (Mount) پارتیشن‌ها، دیسک‌ها یا فایل‌سیستم‌های شبکه به درخت دایرکتوری",
+                syntax: "mount [options] device mountpoint",
+                options: [
+                    { flag: "-a", desc: "مونت کردن تمام موارد تعریف‌شده در /etc/fstab" },
+                    { flag: "-t", desc: "مشخص کردن نوع فایل‌سیستم (ext4, xfs, nfs)" }
+                ],
+                examples: [
+                    { cmd: "sudo mount /dev/sdb1 /mnt/data", desc: "اتصال پارتیشن sdb1 به پوشه /mnt/data" }
+                ],
+                keywords: ["مونت کردن", "اتصال هارد", "اتصال فلش", "ماونت پارتیشن"]
+            },
+            {
+                id: "ln", name: "ln", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "ایجاد لینک‌های سخت (Hard Link) یا نمادین/شورتکات (Symbolic Link)",
+                syntax: "ln [options] target link_name",
+                options: [
+                    { flag: "-s", desc: "ساخت لینک نمادین (Symbolic Link / Symlink)" },
+                    { flag: "-f", desc: "بازنویسی لینک در صورت وجود" }
+                ],
+                examples: [
+                    { cmd: "ln -s /etc/nginx/sites-available/app /etc/nginx/sites-enabled/", desc: "فعال‌سازی سایت در Nginx با لینک نمادین" }
+                ],
+                keywords: ["ساخت شورتکات", "سیملینک", "لینک کردن فایل", "هارد لینک"]
+            },
+            {
+                id: "man", name: "man", level: "LPIC-1", category: "مدیریت فایل",
+                summary: "نمایش دفترچه راهنمای رسمی (Manual Pages) دستورات و فایل‌های سیستم",
+                syntax: "man [section] command",
+                options: [
+                    { flag: "-k", desc: "جستجو در توضیحات تمام صفحات راهنما (معادل apropos)" }
+                ],
+                examples: [
+                    { cmd: "man 5 passwd", desc: "دیدن راهنمای ساختار فایل /etc/passwd" }
+                ],
+                keywords: ["راهنمای دستور", "هلپ", "آموزش دستور", "مستندات"]
+            },
+
+            // ---------- LPIC-2 ----------
+            {
+                id: "systemctl", name: "systemctl", level: "LPIC-2", category: "سرویس‌ها و کرنل",
+                summary: "مدیریت سرویس‌ها (دیمن‌ها) و وضعیت سیستم در systemd",
+                syntax: "systemctl [command] [unit]",
+                options: [
+                    { flag: "start / stop / restart", desc: "شروع، توقف یا راه‌اندازی مجدد سرویس" },
+                    { flag: "status", desc: "مشاهده وضعیت دقیق و لاگ‌های اخیر سرویس" },
+                    { flag: "enable / disable", desc: "فعال یا غیرفعال کردن اجرای خودکار در بوت" },
+                    { flag: "reload", desc: "بارگذاری مجدد تنظیمات بدون قطع سرویس" }
+                ],
+                examples: [
+                    { cmd: "sudo systemctl restart nginx", desc: "ری‌استارت کردن وب‌سرور Nginx" },
+                    { cmd: "sudo systemctl enable --now ssh", desc: "فعال‌سازی همزمان در بوت و اجرای فوری SSH" }
+                ],
+                keywords: ["مدیریت سرویس", "ریستارت سرویس", "استارت سرویس", "استاپ", "فعال کردن در بوت"]
+            },
+            {
+                id: "journalctl", name: "journalctl", level: "LPIC-2", category: "سرویس‌ها و کرنل",
+                summary: "بررسی و فیلتر کردن لاگ‌های متمرکز ثبت‌شده توسط systemd-journald",
+                syntax: "journalctl [options]",
+                options: [
+                    { flag: "-u service", desc: "نمایش فقط لاگ‌های مربوط به یک سرویس خاص" },
+                    { flag: "-f", desc: "پایش زنده لاگ‌ها" },
+                    { flag: "-b", desc: "فقط لاگ‌های مربوط به بوت فعلی" },
+                    { flag: "-p err", desc: "فیلتر بر اساس سطح خطا (Error به بالا)" }
+                ],
+                examples: [
+                    { cmd: "journalctl -u sshd -n 50 --no-pager", desc: "دیدن ۵۰ لاگ آخر سرویس SSH" },
+                    { cmd: "journalctl -p err -b", desc: "بررسی خطاهای بوت فعلی سیستم" }
+                ],
+                keywords: ["مشاهده لاگ", "لاگ سرویس", "خطاهای بوت", "بررسی لاگ سیستم"]
+            },
+            {
+                id: "crontab", name: "crontab", level: "LPIC-2", category: "سرویس‌ها و کرنل",
+                summary: "زمان‌بندی اجرای خودکار دستورات و اسکریپت‌ها در بازه‌های زمانی مشخص",
+                syntax: "crontab [options]",
+                options: [
+                    { flag: "-e", desc: "ویرایش جدول زمان‌بندی (Cron jobs)" },
+                    { flag: "-l", desc: "نمایش لیست تسک‌های زمان‌بندی‌شده" },
+                    { flag: "-r", desc: "حذف کامل crontab کاربر" }
+                ],
+                examples: [
+                    { cmd: "crontab -e", desc: "باز کردن ویرایشگر برای افزودن تسک زمان‌بندی‌شده" }
+                ],
+                keywords: ["زمان بندی", "اجرای خودکار اسکریپت", "کرون جاب", "تسک خودکار"]
+            },
+            {
+                id: "ip", name: "ip", level: "LPIC-2", category: "شبکه و امنیت",
+                summary: "ابزار مدرن مدیریت کارت‌های شبکه، آدرس‌های IP و جدول مسیریابی (جایگزین ifconfig)",
+                syntax: "ip [options] object command",
+                options: [
+                    { flag: "addr / a", desc: "نمایش و مدیریت آدرس‌های IP" },
+                    { flag: "link / l", desc: "مدیریت وضعیت کارت شبکه (UP/DOWN)" },
+                    { flag: "route / r", desc: "مشاهده و تغییر جدول مسیریابی (Routing)" }
+                ],
+                examples: [
+                    { cmd: "ip -br a", desc: "نمایش خلاصه و تمیز آدرس‌های IP کارت‌های شبکه" },
+                    { cmd: "ip route show", desc: "مشاهده Gateway و مسیرهای شبکه" }
+                ],
+                keywords: ["آی پی", "مشاهده آدرس شبکه", "کارت شبکه", "روتینگ", "جایگزین ifconfig"]
+            },
+            {
+                id: "ss", name: "ss", level: "LPIC-2", category: "شبکه و امنیت",
+                summary: "بررسی سریع سوکت‌ها و پورت‌های باز شبکه (جایگزین مدرن netstat)",
+                syntax: "ss [options]",
+                options: [
+                    { flag: "-t / -u", desc: "فیلتر سوکت‌های TCP یا UDP" },
+                    { flag: "-l", desc: "فقط پورت‌های در حال گوش دادن (Listening)" },
+                    { flag: "-n", desc: "نمایش عددی پورت‌ها و IPها (سریع‌تر)" },
+                    { flag: "-p", desc: "نمایش نام پروسه‌ای که پورت را باز کرده" }
+                ],
+                examples: [
+                    { cmd: "sudo ss -tulnp", desc: "مشاهده تمام پورت‌های باز TCP/UDP همراه با نام برنامه" }
+                ],
+                keywords: ["پورت های باز", "چک کردن پورت", "سوکت شبکه", "جایگزین netstat", "مانیتورینگ شبکه"]
+            },
+            {
+                id: "dig", name: "dig", level: "LPIC-2", category: "شبکه و امنیت",
+                summary: "عیب‌یابی و استعلام رکوردهای DNS از سرورهای نام دامنه",
+                syntax: "dig [@server] domain [type]",
+                options: [
+                    { flag: "+short", desc: "نمایش فقط جواب نهایی و کوتاه" },
+                    { flag: "MX / TXT / A", desc: "استعلام نوع رکورد مشخص DNS" }
+                ],
+                examples: [
+                    { cmd: "dig google.com +short", desc: "گرفتن سریع آدرس IP یک دامنه" },
+                    { cmd: "dig @8.8.8.8 example.com MX", desc: "استعلام رکورد ایمیل از DNS گوگل" }
+                ],
+                keywords: ["دی ان اس", "استعلام دامنه", "تست DNS", "رکورد MX"]
+            },
+            {
+                id: "ssh", name: "ssh", level: "LPIC-2", category: "شبکه و امنیت",
+                summary: "اتصال امن و رمزنگاری‌شده به سرورهای لینوکسی از راه دور",
+                syntax: "ssh [options] user@host",
+                options: [
+                    { flag: "-p", desc: "تعیین پورت SSH (پیش‌فرض ۲۲)" },
+                    { flag: "-i", desc: "استفاده از فایل کلید خصوصی برای احراز هویت" },
+                    { flag: "-L", desc: "ایجاد تونل (Local Port Forwarding)" }
+                ],
+                examples: [
+                    { cmd: "ssh -p 2222 admin@192.168.1.10", desc: "اتصال به سرور روی پورت سفارشی ۲۲۲۲" }
+                ],
+                keywords: ["اتصال به سرور", "ریموت زدن", "اس اس اچ", "تونل زدن"]
+            },
+            {
+                id: "scp", name: "scp", level: "LPIC-2", category: "شبکه و امنیت",
+                summary: "کپی امن فایل‌ها بین سیستم محلی و سرور از طریق پروتکل SSH",
+                syntax: "scp [options] source destination",
+                options: [
+                    { flag: "-r", desc: "انتقال پوشه‌ها به صورت بازگشتی" },
+                    { flag: "-P", desc: "مشخص کردن پورت SSH (حرف بزرگ P)" }
+                ],
+                examples: [
+                    { cmd: "scp -P 2222 backup.tar.gz user@server:/opt/", desc: "ارسال فایل بکاپ به سرور روی پورت ۲۲۲۲" }
+                ],
+                keywords: ["ارسال فایل به سرور", "انتقال امن فایل", "دانلود از سرور با ssh"]
+            },
+            {
+                id: "rsync", name: "rsync", level: "LPIC-2", category: "شبکه و امنیت",
+                summary: "همگام‌سازی و انتقال بسیار بهینه فایل‌ها (فقط تغییرات ارسال می‌شوند)",
+                syntax: "rsync [options] source destination",
+                options: [
+                    { flag: "-a", desc: "حالت آرشیو (حفظ کامل ساختار و دسترسی‌ها)" },
+                    { flag: "-v", desc: "نمایش جزئیات فایل‌های در حال انتقال" },
+                    { flag: "-z", desc: "فشرده‌سازی داده‌ها حین انتقال شبکه" },
+                    { flag: "--delete", desc: "حذف فایل‌های اضافی در مقصد که در مبدا نیستند" }
+                ],
+                examples: [
+                    { cmd: "rsync -avz --progress ./site/ user@host:/var/www/", desc: "آپلود بهینه فایل‌های سایت با نوار پیشرفت" }
+                ],
+                keywords: ["سینک کردن", "همگام سازی", "بکاپ گیری پیشرفته", "انتقال فایل سریع"]
+            },
+            {
+                id: "iptables", name: "iptables", level: "LPIC-2", category: "شبکه و امنیت",
+                summary: "مدیریت فایروال سطح کرنل (Netfilter) برای فیلتر کردن بسته‌های شبکه",
+                syntax: "iptables [options] [chain] [rules]",
+                options: [
+                    { flag: "-L -n -v", desc: "لیست کردن تمام قوانین فایروال به همراه آمار" },
+                    { flag: "-A", desc: "افزودن قانون جدید به انتهای زنجیره (INPUT/OUTPUT)" },
+                    { flag: "-j", desc: "تعیین عملیات (ACCEPT, DROP, REJECT)" }
+                ],
+                examples: [
+                    { cmd: "sudo iptables -L -n -v", desc: "مشاهده قوانین فعال فایروال" },
+                    { cmd: "sudo iptables -A INPUT -p tcp --dport 443 -j ACCEPT", desc: "باز کردن پورت ۴۴۳ (HTTPS)" }
+                ],
+                keywords: ["فایروال", "بستن پورت", "باز کردن پورت", "مسدود کردن آی پی", "امنیت شبکه"]
+            },
+            {
+                id: "ufw", name: "ufw", level: "LPIC-2", category: "شبکه و امنیت",
+                summary: "فایروال ساده و کاربرپسند (مخفف Uncomplicated Firewall) برای مدیریت سریع قوانین",
+                syntax: "ufw [command]",
+                options: [
+                    { flag: "enable / disable", desc: "فعال یا غیرفعال کردن فایروال" },
+                    { flag: "allow / deny", desc: "مجاز کردن یا بستن یک پورت یا سرویس" },
+                    { flag: "status verbose", desc: "نمایش وضعیت و لیست قوانین فعال" }
+                ],
+                examples: [
+                    { cmd: "sudo ufw allow 80/tcp", desc: "باز کردن پورت ۸۰ در فایروال" },
+                    { cmd: "sudo ufw status numbered", desc: "نمایش قوانین همراه با شماره برای حذف آسان" }
+                ],
+                keywords: ["فایروال ساده", "باز کردن پورت در اوبونتو", "بستن پورت"]
+            },
+            {
+                id: "tcpdump", name: "tcpdump", level: "LPIC-2", category: "شبکه و امنیت",
+                summary: "ابزار خط فرمانی شنود و تحلیل بسته‌های شبکه (Packet Sniffer)",
+                syntax: "tcpdump [options] [expression]",
+                options: [
+                    { flag: "-i any", desc: "شنود روی تمام کارت‌های شبکه" },
+                    { flag: "-n", desc: "عدم تبدیل آدرس‌های IP به نام دامنه" },
+                    { flag: "-w file.pcap", desc: "ذخیره بسته‌ها برای تحلیل در Wireshark" }
+                ],
+                examples: [
+                    { cmd: "sudo tcpdump -i eth0 port 80 -n", desc: "شنود ترافیک HTTP روی کارت شبکه eth0" }
+                ],
+                keywords: ["شنود شبکه", "اسنیفر", "تحلیل ترافیک", "مانیتورینگ شبکه", "پکت کپچر"]
+            },
+            {
+                id: "nmcli", name: "nmcli", level: "LPIC-2", category: "شبکه و امنیت",
+                summary: "مدیریت تنظیمات شبکه و وای‌فای از طریق NetworkManager در ترمینال",
+                syntax: "nmcli [object] [command]",
+                options: [
+                    { flag: "dev status", desc: "نمایش وضعیت کارت‌های شبکه" },
+                    { flag: "con show", desc: "نمایش پروفایل‌های اتصال شبکه" }
+                ],
+                examples: [
+                    { cmd: "nmcli dev wifi list", desc: "اسکن و نمایش شبکه‌های وای‌فای اطراف" }
+                ],
+                keywords: ["مدیریت شبکه", "اتصال به وای فای", "تنظیم آی پی ثابت"]
+            },
+            {
+                id: "fdisk", name: "fdisk", level: "LPIC-2", category: "سرویس‌ها و کرنل",
+                summary: "ایجاد، حذف و مدیریت جدول پارتیشن‌های هارد دیسک (MBR/GPT)",
+                syntax: "fdisk [options] device",
+                options: [
+                    { flag: "-l", desc: "نمایش لیست تمام دیسک‌ها و پارتیشن‌های سیستم" }
+                ],
+                examples: [
+                    { cmd: "sudo fdisk -l", desc: "مشاهده کامل ساختار پارتیشن‌بندی دیسک‌ها" }
+                ],
+                keywords: ["پارتیشن بندی", "مدیریت هارد", "دیدن دیسک ها"]
+            },
+            {
+                id: "lsblk", name: "lsblk", level: "LPIC-2", category: "سرویس‌ها و کرنل",
+                summary: "نمایش درختی و زیبا از دیسک‌ها، پارتیشن‌ها و نقاط اتصال (Mount points)",
+                syntax: "lsblk [options]",
+                options: [
+                    { flag: "-f", desc: "نمایش نوع فایل‌سیستم، برچسب و UUID هر پارتیشن" }
+                ],
+                examples: [
+                    { cmd: "lsblk -f", desc: "مشاهده UUID و فرمت تمام پارتیشن‌ها" }
+                ],
+                keywords: ["لیست هارد", "دیدن پارتیشن ها", "UUID دیسک", "فرمت دیسک"]
+            },
+            {
+                id: "mkfs", name: "mkfs", level: "LPIC-2", category: "سرویس‌ها و کرنل",
+                summary: "فرمت کردن یک پارتیشن و ایجاد فایل‌سیستم جدید (مانند ext4 یا xfs)",
+                syntax: "mkfs -t [type] device",
+                options: [
+                    { flag: "-t ext4", desc: "ایجاد فایل‌سیستم ext4" }
+                ],
+                examples: [
+                    { cmd: "sudo mkfs.ext4 /dev/sdb1", desc: "فرمت کردن پارتیشن sdb1 با فرمت ext4" }
+                ],
+                keywords: ["فرمت کردن هارد", "ساخت فایل سیستم", "فرمت فلش"]
+            },
+            {
+                id: "fsck", name: "fsck", level: "LPIC-2", category: "سرویس‌ها و کرنل",
+                summary: "بررسی و تعمیر خطاهای فایل‌سیستم لینوکس (روی پارتیشن unmounted)",
+                syntax: "fsck [options] device",
+                options: [
+                    { flag: "-y", desc: "تایید خودکار برای تعمیر خطاهای یافت‌شده" }
+                ],
+                examples: [
+                    { cmd: "sudo fsck -y /dev/sdb1", desc: "تعمیر خودکار فایل‌سیستم پارتیشن sdb1" }
+                ],
+                keywords: ["تعمیر هارد", "چک دیسک", "رفع خطای فایل سیستم"]
+            },
+            {
+                id: "sysctl", name: "sysctl", level: "LPIC-2", category: "سرویس‌ها و کرنل",
+                summary: "مشاهده و تغییر پارامترهای هسته لینوکس (Kernel) در زمان اجرا",
+                syntax: "sysctl [options] [key=value]",
+                options: [
+                    { flag: "-a", desc: "نمایش تمام پارامترهای کرنل" },
+                    { flag: "-p", desc: "اعمال تنظیمات ذخیره شده در /etc/sysctl.conf" }
+                ],
+                examples: [
+                    { cmd: "sudo sysctl -w net.ipv4.ip_forward=1", desc: "فعال‌سازی IP Forwarding به صورت لحظه‌ای" }
+                ],
+                keywords: ["تنظیمات کرنل", "تیونینگ سرور", "فعال کردن ip forward"]
+            },
+            {
+                id: "modprobe", name: "modprobe", level: "LPIC-2", category: "سرویس‌ها و کرنل",
+                summary: "بارگذاری یا حذف هوشمند ماژول‌ها (درایورها) در هسته لینوکس",
+                syntax: "modprobe [options] module_name",
+                options: [
+                    { flag: "-r", desc: "حذف (Unload) ماژول از کرنل" }
+                ],
+                examples: [
+                    { cmd: "sudo modprobe overlay", desc: "بارگذاری ماژول overlay در کرنل" }
+                ],
+                keywords: ["درایور لینوکس", "ماژول کرنل", "لود کردن ماژول"]
+            },
+            {
+                id: "lsof", name: "lsof", level: "LPIC-2", category: "سرویس‌ها و کرنل",
+                summary: "نمایش لیست فایل‌های باز و پروسه‌هایی که از یک فایل یا پورت استفاده می‌کنند",
+                syntax: "lsof [options]",
+                options: [
+                    { flag: "-i :PORT", desc: "پیدا کردن برنامه اشغال‌کننده یک پورت" }
+                ],
+                examples: [
+                    { cmd: "sudo lsof -i :8080", desc: "فهمیدن اینکه کدام برنامه روی پورت 8080 فعال است" }
+                ],
+                keywords: ["پورت اشغال شده", "فایل های باز", "برنامه استفاده کننده از فایل"]
+            },
+            {
+                id: "strace", name: "strace", level: "LPIC-2", category: "سرویس‌ها و کرنل",
+                summary: "ردیابی و دیباگ فراخوانی‌های سیستمی (System Calls) یک برنامه",
+                syntax: "strace [options] command",
+                options: [
+                    { flag: "-p PID", desc: "متصل شدن به یک پروسه در حال اجرا" },
+                    { flag: "-e trace=openat", desc: "فیلتر فقط روی باز کردن فایل‌ها" }
+                ],
+                examples: [
+                    { cmd: "strace -e openat ls", desc: "مشاهده فایل‌هایی که دستور ls باز می‌کند" }
+                ],
+                keywords: ["دیباگ برنامه", "ردیابی سیس کال", "عیب یابی کرش"]
+            },
+            {
+                id: "curl", name: "curl", level: "LPIC-2", category: "شبکه و امنیت",
+                summary: "ارسال درخواست‌های HTTP/HTTPS، تست API و دانلود فایل از ترمینال",
+                syntax: "curl [options] URL",
+                options: [
+                    { flag: "-I", desc: "دریافت فقط هدرهای پاسخ HTTP" },
+                    { flag: "-L", desc: "دنبال کردن ریدایرکت‌ها (301/302)" },
+                    { flag: "-O", desc: "ذخیره فایل دانلودی با نام اصلی آن" }
+                ],
+                examples: [
+                    { cmd: "curl -IL https://example.com", desc: "بررسی وضعیت هدر و ریدایرکت یک سایت" }
+                ],
+                keywords: ["تست api", "دانلود از ترمینال", "بررسی سایت", "درخواست http"]
+            },
+
+            // ---------- LPIC-3 / Security & Pro ----------
+            {
+                id: "nft", name: "nft", level: "LPIC-3", category: "شبکه و امنیت",
+                summary: "ابزار مدرن nftables برای مدیریت فایروال لینوکس (جایگزین آینده iptables)",
+                syntax: "nft [command] [table/chain/rule]",
+                options: [
+                    { flag: "list ruleset", desc: "نمایش تمام قوانین، جداول و زنجیره‌های فایروال" }
+                ],
+                examples: [
+                    { cmd: "sudo nft list ruleset", desc: "مشاهده کامل پیکربندی فایروال nftables" }
+                ],
+                keywords: ["فایروال مدرن", "nftables", "جایگزین iptables", "امنیت شبکه"]
+            },
+            {
+                id: "nmap", name: "nmap", level: "LPIC-3", category: "شبکه و امنیت",
+                summary: "ابزار حرفه‌ای اسکن شبکه، کشف پورت‌های باز و شناسایی سرویس‌ها",
+                syntax: "nmap [options] target",
+                options: [
+                    { flag: "-sS", desc: "اسکن سریع و مخفیانه TCP SYN" },
+                    { flag: "-sV", desc: "تشخیص نسخه دقیق سرویس‌های روی پورت‌ها" },
+                    { flag: "-p-", desc: "اسکن تمام ۶۵۵۳۵ پورت" }
+                ],
+                examples: [
+                    { cmd: "sudo nmap -sS -sV 192.168.1.1", desc: "اسکن پورت‌ها و شناسایی نسخه سرویس‌های سرور" }
+                ],
+                keywords: ["اسکن پورت", "تست نفوذ", "کشف دستگاه در شبکه", "امنیت"]
+            },
+            {
+                id: "openssl", name: "openssl", level: "LPIC-3", category: "شبکه و امنیت",
+                summary: "ابزار جامع رمزنگاری، ساخت کلیدها و بررسی گواهی‌های SSL/TLS",
+                syntax: "openssl [subcommand] [options]",
+                options: [
+                    { flag: "s_client", desc: "تست اتصال TLS و مشاهده گواهی SSL یک سایت" },
+                    { flag: "rand -base64", desc: "تولید رمز عبور یا کلید تصادفی امن" }
+                ],
+                examples: [
+                    { cmd: "openssl rand -base64 32", desc: "تولید یک رمز عبور قوی ۳۲ بایتی" },
+                    { cmd: "openssl s_client -connect google.com:443", desc: "بررسی گواهی SSL/TLS سرور" }
+                ],
+                keywords: ["رمزنگاری", "گواهی ssl", "تولید رمز قوی", "تست tls"]
+            },
+            {
+                id: "fail2ban-client", name: "fail2ban-client", level: "LPIC-3", category: "شبکه و امنیت",
+                summary: "مدیریت سیستم ضد حملات Brute-Force و بررسی IPهای مسدودشده",
+                syntax: "fail2ban-client [command]",
+                options: [
+                    { flag: "status sshd", desc: "مشاهده آمار حملات و IPهای بن‌شده روی SSH" },
+                    { flag: "set sshd unbanip IP", desc: "رفع مسدودیت یک آدرس IP" }
+                ],
+                examples: [
+                    { cmd: "sudo fail2ban-client status sshd", desc: "بررسی وضعیت جیل SSH در fail2ban" }
+                ],
+                keywords: ["جلوگیری از بروت فورس", "رفع بن آی پی", "امنیت ssh"]
+            },
+            {
+                id: "auditctl", name: "auditctl", level: "LPIC-3", category: "شبکه و امنیت",
+                summary: "تعریف قوانین نظارتی (Audit) در کرنل برای ثبت دسترسی به فایل‌های حساس",
+                syntax: "auditctl [options]",
+                options: [
+                    { flag: "-w path -p rwxa", desc: "نظارت بر خواندن، نوشتن و اجرای یک فایل" },
+                    { flag: "-l", desc: "نمایش تمام قوانین Audit فعال" }
+                ],
+                examples: [
+                    { cmd: "sudo auditctl -w /etc/passwd -p wa -k passwd_changes", desc: "لاگ گرفتن از هر تغییری در فایل کاربران" }
+                ],
+                keywords: ["ممیزی امنیتی", "لاگ تغییر فایل", "مانیتور فایل حساس"]
+            },
+            {
+                id: "setenforce", name: "setenforce", level: "LPIC-3", category: "شبکه و امنیت",
+                summary: "تغییر موقت حالت امنیتی SELinux بین Enforcing و Permissive",
+                syntax: "setenforce [0 | 1]",
+                options: [
+                    { flag: "1", desc: "حالت Enforcing (اجرای کامل سیاست‌های امنیتی)" },
+                    { flag: "0", desc: "حالت Permissive (فقط ثبت لاگ بدون مسدودسازی)" }
+                ],
+                examples: [
+                    { cmd: "sudo setenforce 0", desc: "غیرفعال‌سازی موقت مسدودیت SELinux برای عیب‌یابی" }
+                ],
+                keywords: ["مدیریت selinux", "غیرفعال کردن سلینوکس", "امنیت مک"]
+            },
+            {
+                id: "chcon", name: "chcon", level: "LPIC-3", category: "شبکه و امنیت",
+                summary: "تغییر کانتکست امنیتی SELinux برای فایل‌ها و دایرکتوری‌ها",
+                syntax: "chcon [options] context file",
+                options: [
+                    { flag: "-t", desc: "تغییر نوع (Type) کانتکست SELinux" },
+                    { flag: "-R", desc: "اعمال بازگشتی روی کل دایرکتوری" }
+                ],
+                examples: [
+                    { cmd: "sudo chcon -Rt httpd_sys_content_t /srv/web", desc: "دادن کانتکست وب‌سرور به پوشه /srv/web" }
+                ],
+                keywords: ["تنظیم سلینوکس", "کانتکست فایل", "مجوز selinux"]
+            },
+            {
+                id: "gpg", name: "gpg", level: "LPIC-3", category: "شبکه و امنیت",
+                summary: "رمزنگاری، رمزگشایی و امضای دیجیتال فایل‌ها و ایمیل‌ها با کلید عمومی/خصوصی",
+                syntax: "gpg [options] file",
+                options: [
+                    { flag: "-c", desc: "رمزنگاری متقارن فایل با رمز عبور" },
+                    { flag: "-d", desc: "رمزگشایی فایل رمزنگاری‌شده" }
+                ],
+                examples: [
+                    { cmd: "gpg -c secret.txt", desc: "رمزنگاری یک فایل متنی با پسورد" }
+                ],
+                keywords: ["رمزنگاری فایل", "امضای دیجیتال", "باز کردن فایل رمزدار"]
+            },
+            {
+                id: "wg", name: "wg", level: "LPIC-3", category: "شبکه و امنیت",
+                summary: "مدیریت و مشاهده وضعیت تونل‌های امن و سریع VPN در WireGuard",
+                syntax: "wg [command]",
+                options: [
+                    { flag: "show", desc: "نمایش وضعیت همتاها (Peers)، کلیدها و ترافیک" },
+                    { flag: "genkey", desc: "تولید کلید خصوصی جدید برای WireGuard" }
+                ],
+                examples: [
+                    { cmd: "sudo wg show", desc: "مشاهده کاربران متصل و ترافیک WireGuard" }
+                ],
+                keywords: ["وایرگارد", "وی پی ان", "تونل امن", "تنظیم vpn"]
+            },
+            {
+                id: "chroot", name: "chroot", level: "LPIC-3", category: "سرویس‌ها و کرنل",
+                summary: "تغییر دایرکتوری ریشه (Root) برای ایزوله‌سازی یک برنامه یا تعمیر سیستم",
+                syntax: "chroot [newroot] [command]",
+                options: [],
+                examples: [
+                    { cmd: "sudo chroot /mnt/sysimage /bin/bash", desc: "ورود به محیط سیستم نصب‌شده در حالت Rescue" }
+                ],
+                keywords: ["ایزوله سازی", "تغییر ریشه", "تعمیر لینوکس خراب"]
+            },
+            {
+                id: "ethtool", name: "ethtool", level: "LPIC-3", category: "شبکه و امنیت",
+                summary: "بررسی و تنظیم پارامترهای سخت‌افزاری کارت شبکه (سرعت، Duplex، کابل)",
+                syntax: "ethtool [options] interface",
+                options: [
+                    { flag: "-S", desc: "نمایش آمار خطاهای سطح سخت‌افزار کارت شبکه" }
+                ],
+                examples: [
+                    { cmd: "sudo ethtool eth0", desc: "بررسی سرعت لینک و اتصال کابل شبکه" }
+                ],
+                keywords: ["سرعت کارت شبکه", "چک کردن کابل شبکه", "تنظیمات اترنت"]
+            },
+            {
+                id: "perf", name: "perf", level: "LPIC-3", category: "سرویس‌ها و کرنل",
+                summary: "تحلیل عمیق کارایی و پروفایلینگ CPU و کرنل لینوکس",
+                syntax: "perf [command]",
+                options: [
+                    { flag: "top", desc: "نمایش زنده توابع کرنل و برنامه‌ها با بیشترین مصرف CPU" }
+                ],
+                examples: [
+                    { cmd: "sudo perf top", desc: "پروفایلینگ زنده مصرف پردازنده در سطح کرنل" }
+                ],
+                keywords: ["پروفایلینگ", "بهینه سازی سرور", "تحلیل کارایی cpu"]
+            },
+            {
+                id: "iotop", name: "iotop", level: "LPIC-3", category: "سرویس‌ها و کرنل",
+                summary: "مانیتورینگ زنده میزان خواندن و نوشتن (I/O) روی دیسک توسط هر پروسه",
+                syntax: "iotop [options]",
+                options: [
+                    { flag: "-o", desc: "نمایش فقط پروسه‌هایی که هم‌اکنون در حال I/O هستند" }
+                ],
+                examples: [
+                    { cmd: "sudo iotop -o", desc: "پیدا کردن برنامه‌ای که بیشترین فشار را روی هارد می‌آورد" }
+                ],
+                keywords: ["مانیتور هارد", "فشار روی دیسک", "سرعت خواندن و نوشتن"]
+            }
+        ];
+
+        // فیلتر چیپ‌ها
+        const FILTERS = [
+            { id: "all", label: "همه" },
+            { id: "LPIC-1", label: "LPIC-1" },
+            { id: "LPIC-2", label: "LPIC-2" },
+            { id: "LPIC-3", label: "LPIC-3 / حرفه‌ای" },
+            { id: "مدیریت فایل", label: "مدیریت فایل" },
+            { id: "شبکه و امنیت", label: "شبکه و امنیت" },
+            { id: "سرویس‌ها و کرنل", label: "سرویس‌ها و کرنل" },
+            { id: "متن و پردازش", label: "متن و پردازش" },
+            { id: "کاربران و دسترسی", label: "کاربران و دسترسی" }
+        ];
+
+        // وضعیت برنامه (State)
+        let commands = [];
+        let bookmarks = [];
+        let activeFilter = "all";
+        let currentQuery = "";
+        let activeDetailId = null;
+        let confirmCallback = null;
+
+        // ==========================================
+        // مدیریت ذخیره‌سازی (LocalStorage)
+        // ==========================================
+        function loadData() {
+            try {
+                const storedDb = localStorage.getItem(STORAGE_KEY_DB);
+                if (storedDb) {
+                    const parsed = JSON.parse(storedDb);
+                    commands = Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_COMMANDS];
+                } else {
+                    commands = [...DEFAULT_COMMANDS];
+                    saveDatabase();
+                }
+
+                const storedBm = localStorage.getItem(STORAGE_KEY_BOOKMARKS);
+                bookmarks = storedBm ? JSON.parse(storedBm) : [];
+            } catch (err) {
+                console.error("Error loading data:", err);
+                commands = [...DEFAULT_COMMANDS];
+                bookmarks = [];
+            }
+        }
+
+        function saveDatabase() {
+            try {
+                localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(commands));
+                updateStats();
+            } catch (err) {
+                showToast("خطا در ذخیره‌سازی محلی!", "error");
+            }
+        }
+
+        function saveBookmarks() {
+            try {
+                localStorage.setItem(STORAGE_KEY_BOOKMARKS, JSON.stringify(bookmarks));
+                updateStats();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // ==========================================
+        // توابع کمکی (Escape, Highlight, Copy, Toast)
+        // ==========================================
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function highlightText(text, query) {
+            const safe = escapeHtml(text);
+            if (!query) return safe;
+            const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const regex = new RegExp(`(${escapedQuery})`, "gi");
+            return safe.replace(regex, '<mark class="search-hl">$1</mark>');
+        }
+
+        function getLevelBadgeClass(level) {
+            if (level === "LPIC-1") return "bg-terminal-green/15 text-terminal-green border border-terminal-green/30";
+            if (level === "LPIC-2") return "bg-terminal-cyan/15 text-terminal-cyan border border-terminal-cyan/30";
+            return "bg-terminal-purple/15 text-terminal-purple border border-terminal-purple/30";
+        }
+
+        function copyText(text, msg = "کپی شد!") {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+                showToast(msg);
+            } catch (err) {
+                showToast("امکان کپی وجود ندارد", "error");
+            }
+            document.body.removeChild(ta);
+        }
+
+        let toastTimer;
+        function showToast(message, type = "success") {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl border text-xs font-semibold shadow-xl transition-all ${
+                type === "error"
+                    ? "bg-terminal-elevated border-terminal-red/60 text-terminal-red"
+                    : "bg-terminal-elevated border-terminal-green/60 text-terminal-green"
+            }`;
+            toast.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add("hidden"), 2300);
+        }
+
+        // ==========================================
+        // ناوبری بین تب‌ها
+        // ==========================================
+        function switchTab(tabName) {
+            document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove("hidden");
+
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+                const isCurrent = btn.dataset.tab === tabName;
+                btn.classList.toggle("text-terminal-green", isCurrent);
+                btn.classList.toggle("text-terminal-muted", !isCurrent);
+            });
+
+            if (tabName === "bookmarks") renderBookmarks();
+            if (tabName === "settings") updateStats();
+            if (tabName === "search") renderCommands();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ==========================================
+        // رندر فیلترها و لیست دستورات (همراه سرچ دوطرفه)
+        // ==========================================
+        function renderFilterChips() {
+            const container = document.getElementById("filterChipsContainer");
+            container.innerHTML = FILTERS.map(f => {
+                const active = activeFilter === f.id;
+                return `
+                    <button
+                        type="button"
+                        onclick="setFilter('${f.id}')"
+                        class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                            active
+                                ? "bg-terminal-green text-terminal-bg border-terminal-green font-bold shadow-md shadow-terminal-green/20"
+                                : "bg-terminal-surface text-terminal-muted border-terminal-border hover:border-terminal-muted hover:text-terminal-text"
+                        }"
+                    >${f.label}</button>
+                `;
+            }).join("");
+        }
+
+        function setFilter(filterId) {
+            activeFilter = filterId;
+            renderFilterChips();
+            renderCommands();
+        }
+
+        function getFilteredCommands() {
+            const q = currentQuery.trim().toLowerCase();
+            return commands.filter(cmd => {
+                // فیلتر سطح/دسته
+                if (activeFilter !== "all") {
+                    if (activeFilter.startsWith("LPIC-")) {
+                        if (cmd.level !== activeFilter) return false;
+                    } else if (cmd.category !== activeFilter) {
+                        return false;
+                    }
+                }
+                // سرچ دوطرفه (انگلیسی و فارسی معکوس)
+                if (!q) return true;
+                const haystack = [
+                    cmd.name,
+                    cmd.summary,
+                    cmd.category,
+                    cmd.level,
+                    cmd.syntax || "",
+                    ...(cmd.keywords || []),
+                    ...(cmd.options || []).map(o => `${o.flag} ${o.desc}`),
+                    ...(cmd.examples || []).map(e => `${e.cmd} ${e.desc}`)
+                ].join(" ").toLowerCase();
+
+                return haystack.includes(q);
+            });
+        }
+
+        function createCommandCardHtml(cmd, q = "") {
+            const isBm = bookmarks.includes(cmd.id);
+            const matchedKw = q
+                ? (cmd.keywords || []).filter(k => k.toLowerCase().includes(q.toLowerCase()))
+                : [];
+            const displayKeywords = matchedKw.length ? matchedKw : (cmd.keywords || []).slice(0, 3);
+
+            return `
+                <article
+                    onclick="openDetailModal('${escapeHtml(cmd.id)}')"
+                    class="group bg-terminal-surface hover:bg-terminal-elevated border border-terminal-border hover:border-terminal-green/50 rounded-2xl p-3.5 cursor-pointer transition-all active:scale-[0.99]"
+                >
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="ltr-code text-base font-bold text-terminal-green">${highlightText(cmd.name, q)}</h3>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${getLevelBadgeClass(cmd.level)}">${escapeHtml(cmd.level)}</span>
+                            <span class="text-[10px] text-terminal-muted">${escapeHtml(cmd.category)}</span>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="event.stopPropagation(); toggleBookmark('${escapeHtml(cmd.id)}')"
+                            class="p-1.5 rounded-lg hover:bg-terminal-bg transition-colors ${isBm ? 'text-terminal-amber' : 'text-terminal-muted hover:text-terminal-amber'}"
+                            aria-label="نشان کردن"
+                        >
+                            ${isBm
+                                ? '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>'
+                                : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>'
+                            }
+                        </button>
+                    </div>
+                    <p class="text-xs text-terminal-text/90 leading-relaxed mb-2.5">${highlightText(cmd.summary, q)}</p>
+                    <div class="flex items-center flex-wrap gap-1.5">
+                        ${displayKeywords.map(kw => `<span class="text-[10px] px-2 py-0.5 rounded-md bg-terminal-bg border border-terminal-border/80 text-terminal-muted">${highlightText(kw, q)}</span>`).join("")}
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderCommands() {
+            const listEl = document.getElementById("commandsList");
+            const emptyEl = document.getElementById("emptySearchState");
+            const summaryEl = document.getElementById("resultsSummary");
+            const resetBtn = document.getElementById("resetFiltersBtn");
+            const clearBtn = document.getElementById("clearSearchBtn");
+
+            clearBtn.classList.toggle("hidden", !currentQuery);
+            resetBtn.classList.toggle("hidden", activeFilter === "all" && !currentQuery);
+
+            const filtered = getFilteredCommands();
+            summaryEl.textContent = currentQuery || activeFilter !== "all"
+                ? `${filtered.length} نتیجه پیدا شد`
+                : `در حال نمایش همه ${filtered.length} دستور`;
+
+            if (!filtered.length) {
+                listEl.innerHTML = "";
+                emptyEl.classList.remove("hidden");
+                return;
+            }
+            emptyEl.classList.add("hidden");
+            listEl.innerHTML = filtered.map(cmd => createCommandCardHtml(cmd, currentQuery)).join("");
+        }
+
+        function renderBookmarks() {
+            const listEl = document.getElementById("bookmarksList");
+            const emptyEl = document.getElementById("emptyBookmarksState");
+            const countEl = document.getElementById("bookmarksCount");
+            const bmCmds = commands.filter(c => bookmarks.includes(c.id));
+
+            countEl.textContent = `${bmCmds.length} مورد`;
+            if (!bmCmds.length) {
+                listEl.innerHTML = "";
+                emptyEl.classList.remove("hidden");
+                return;
+            }
+            emptyEl.classList.add("hidden");
+            listEl.innerHTML = bmCmds.map(cmd => createCommandCardHtml(cmd, "")).join("");
+        }
+
+        function toggleBookmark(id) {
+            const idx = bookmarks.indexOf(id);
+            if (idx > -1) {
+                bookmarks.splice(idx, 1);
+                showToast("از نشان‌شده‌ها حذف شد");
+            } else {
+                bookmarks.push(id);
+                showToast("به نشان‌شده‌ها اضافه شد ★");
+            }
+            saveBookmarks();
+            renderCommands();
+            renderBookmarks();
+            if (activeDetailId === id) updateModalBookmarkButton(id);
+        }
+
+        // ==========================================
+        // مودال جزئیات دیکشنری‌مانند دستور
+        // ==========================================
+        function openDetailModal(id) {
+            const cmd = commands.find(c => c.id === id);
+            if (!cmd) return;
+            activeDetailId = id;
+
+            document.getElementById("m_name").textContent = cmd.name;
+            const lvl = document.getElementById("m_level");
+            lvl.textContent = cmd.level;
+            lvl.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${getLevelBadgeClass(cmd.level)}`;
+            document.getElementById("m_category").textContent = cmd.category;
+            document.getElementById("m_summary").textContent = cmd.summary;
+            document.getElementById("m_syntax").textContent = cmd.syntax || `${cmd.name} [options]`;
+            document.getElementById("m_copySyntaxBtn").onclick = () => copyText(cmd.syntax || cmd.name, "سینتکس کپی شد!");
+
+            // سوییچ‌ها
+            const optWrap = document.getElementById("m_optionsWrap");
+            const optEl = document.getElementById("m_options");
+            if (cmd.options && cmd.options.length) {
+                optWrap.classList.remove("hidden");
+                optEl.innerHTML = cmd.options.map(o => `
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 p-2.5">
+                        <code class="ltr-code shrink-0 text-xs font-bold text-terminal-amber bg-terminal-elevated px-2 py-0.5 rounded w-fit">${escapeHtml(o.flag)}</code>
+                        <span class="text-xs text-terminal-text/90">${escapeHtml(o.desc)}</span>
+                    </div>
+                `).join("");
+            } else {
+                optWrap.classList.add("hidden");
+            }
+
+            // مثال‌ها
+            const exWrap = document.getElementById("m_examplesWrap");
+            const exEl = document.getElementById("m_examples");
+            if (cmd.examples && cmd.examples.length) {
+                exWrap.classList.remove("hidden");
+                exEl.innerHTML = cmd.examples.map(ex => `
+                    <div class="bg-terminal-bg border border-terminal-border rounded-xl p-3 space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <code class="ltr-code text-xs text-terminal-green break-all">$ ${escapeHtml(ex.cmd)}</code>
+                            <button onclick="copyText(${JSON.stringify(ex.cmd).replace(/"/g, '&quot;')}, 'مثال کپی شد!')" class="shrink-0 text-[10px] px-2 py-1 rounded-lg bg-terminal-elevated border border-terminal-border hover:border-terminal-green transition">کپی</button>
+                        </div>
+                        <p class="text-[11px] text-terminal-muted">${escapeHtml(ex.desc)}</p>
+                    </div>
+                `).join("");
+            } else {
+                exWrap.classList.add("hidden");
+            }
+
+            // تگ‌ها
+            document.getElementById("m_keywords").innerHTML = (cmd.keywords || []).map(k =>
+                `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-terminal-bg border border-terminal-border text-terminal-muted">${escapeHtml(k)}</span>`
+            ).join("");
+
+            updateModalBookmarkButton(id);
+            document.getElementById("m_bookmarkBtn").onclick = () => toggleBookmark(id);
+            document.getElementById("m_editBtn").onclick = () => startEditCommand(id);
+            document.getElementById("m_deleteBtn").onclick = () => confirmDeleteCommand(id);
+
+            document.getElementById("detailModal").classList.remove("hidden");
+        }
+
+        function updateModalBookmarkButton(id) {
+            const btn = document.getElementById("m_bookmarkBtn");
+            const isBm = bookmarks.includes(id);
+            btn.className = `px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${
+                isBm
+                    ? "bg-terminal-amber/15 border-terminal-amber/40 text-terminal-amber"
+                    : "bg-terminal-bg border-terminal-border text-terminal-muted hover:text-terminal-amber"
+            }`;
+            btn.textContent = isBm ? "★ نشان‌شده" : "☆ نشان‌کردن";
+        }
+
+        function closeDetailModal() {
+            document.getElementById("detailModal").classList.add("hidden");
+            activeDetailId = null;
+        }
+
+        // ==========================================
+        // افزودن، ویرایش و حذف دستور
+        // ==========================================
+        function resetForm() {
+            document.getElementById("commandForm").reset();
+            document.getElementById("editOriginalId").value = "";
+            document.getElementById("formTitle").textContent = "افزودن دستور جدید";
+            document.getElementById("saveCmdBtn").textContent = "ذخیره دستور در دیتابیس";
+            document.getElementById("cancelEditBtn").classList.add("hidden");
+        }
+
+        function startEditCommand(id) {
+            const cmd = commands.find(c => c.id === id);
+            if (!cmd) return;
+            closeDetailModal();
+
+            document.getElementById("editOriginalId").value = cmd.id;
+            document.getElementById("f_name").value = cmd.name;
+            document.getElementById("f_level").value = cmd.level;
+            document.getElementById("f_category").value = cmd.category;
+            document.getElementById("f_syntax").value = cmd.syntax || "";
+            document.getElementById("f_summary").value = cmd.summary;
+            document.getElementById("f_keywords").value = (cmd.keywords || []).join("، ");
+            document.getElementById("f_options").value = (cmd.options || []).map(o => `${o.flag} : ${o.desc}`).join("\n");
+            document.getElementById("f_examples").value = (cmd.examples || []).map(e => `${e.cmd} || ${e.desc}`).join("\n");
+
+            document.getElementById("formTitle").textContent = `ویرایش دستور: ${cmd.name}`;
+            document.getElementById("saveCmdBtn").textContent = "ذخیره تغییرات";
+            document.getElementById("cancelEditBtn").classList.remove("hidden");
+            switchTab("add");
+        }
+
+        document.getElementById("commandForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const originalId = document.getElementById("editOriginalId").value;
+            const name = document.getElementById("f_name").value.trim();
+            const level = document.getElementById("f_level").value;
+            const category = document.getElementById("f_category").value;
+            const syntax = document.getElementById("f_syntax").value.trim() || `${name} [options]`;
+            const summary = document.getElementById("f_summary").value.trim();
+            const keywords = document.getElementById("f_keywords").value
+                .split(/[,،]/)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const options = document.getElementById("f_options").value
+                .split("\n")
+                .map(line => line.trim())
+                .filter(Boolean)
+                .map(line => {
+                    const [flag, ...rest] = line.split(":");
+                    return { flag: (flag || "").trim(), desc: rest.join(":").trim() };
+                })
+                .filter(o => o.flag);
+
+            const examples = document.getElementById("f_examples").value
+                .split("\n")
+                .map(line => line.trim())
+                .filter(Boolean)
+                .map(line => {
+                    const [cmd, ...rest] = line.split("||");
+                    return { cmd: (cmd || "").trim(), desc: rest.join("||").trim() };
+                })
+                .filter(ex => ex.cmd);
+
+            const id = originalId || (name.toLowerCase().replace(/\s+/g, "-") + "-" + Date.now().toString(36));
+            const newObj = { id, name, level, category, syntax, summary, options, examples, keywords };
+
+            if (originalId) {
+                const idx = commands.findIndex(c => c.id === originalId);
+                if (idx > -1) commands[idx] = newObj;
+                showToast("تغییرات دستور ذخیره شد");
+            } else {
+                commands.unshift(newObj);
+                showToast("دستور جدید اضافه شد!");
+            }
+
+            saveDatabase();
+            resetForm();
+            switchTab("search");
+        });
+
+        function confirmDeleteCommand(id) {
+            const cmd = commands.find(c => c.id === id);
+            if (!cmd) return;
+            openConfirmModal(
+                "حذف دستور",
+                `آیا مطمئن هستید که می‌خواهید دستور «${cmd.name}» را از دیتابیس حذف کنید؟`,
+                () => {
+                    commands = commands.filter(c => c.id !== id);
+                    bookmarks = bookmarks.filter(b => b !== id);
+                    saveDatabase();
+                    saveBookmarks();
+                    closeDetailModal();
+                    renderCommands();
+                    renderBookmarks();
+                    showToast("دستور حذف شد");
+                }
+            );
+        }
+
+        // ==========================================
+        // پشتیبان‌گیری، Import / Export و بازنشانی
+        // ==========================================
+        function updateStats() {
+            document.getElementById("cmdCountBadge").textContent = `${commands.length} دستور`;
+            document.getElementById("statTotal").textContent = commands.length;
+            document.getElementById("statBookmarks").textContent = bookmarks.length;
+            const defaultIds = new Set(DEFAULT_COMMANDS.map(c => c.id));
+            const customCount = commands.filter(c => !defaultIds.has(c.id)).length;
+            document.getElementById("statCustom").textContent = customCount;
+            document.getElementById("headerVersionBadge").textContent = `v${APP_VERSION}`;
+            document.getElementById("settingsVersion").textContent = `v${APP_VERSION}`;
+        }
+
+        function exportDatabase() {
+            const payload = {
+                app: "LinuxDict",
+                version: APP_VERSION,
+                exportedAt: new Date().toISOString(),
+                commands
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `linuxdict-backup-v${APP_VERSION}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("فایل JSON دانلود شد!");
+        }
+
+        function copyDatabaseJson() {
+            const payload = { app: "LinuxDict", version: APP_VERSION, commands };
+            copyText(JSON.stringify(payload, null, 2), "کل دیتابیس JSON کپی شد!");
+        }
+
+        document.getElementById("importFileInput").addEventListener("change", function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const mode = document.querySelector('input[name="importMode"]:checked').value;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const incoming = Array.isArray(parsed) ? parsed : parsed.commands;
+                    if (!Array.isArray(incoming) || !incoming.length) {
+                        showToast("فرمت فایل JSON معتبر نیست!", "error");
+                        return;
+                    }
+                    if (mode === "replace") {
+                        commands = incoming;
+                        showToast(`دیتابیس با ${incoming.length} دستور جایگزین شد`);
+                    } else {
+                        const map = new Map(commands.map(c => [c.id, c]));
+                        incoming.forEach(item => {
+                            if (item && item.name) {
+                                const id = item.id || item.name.toLowerCase();
+                                map.set(id, { ...item, id });
+                            }
+                        });
+                        commands = Array.from(map.values());
+                        showToast(`ادغام انجام شد! کل دستورات: ${commands.length}`);
+                    }
+                    saveDatabase();
+                    renderCommands();
+                } catch (err) {
+                    showToast("خطا در خواندن فایل JSON!", "error");
+                }
+                e.target.value = "";
+            };
+            reader.readAsText(file);
+        });
+
+        function openResetConfirm() {
+            openConfirmModal(
+                "بازنشانی به نسخه پیش‌فرض",
+                "با این کار تمام دستورات اضافه‌شده و تغییرات شما حذف شده و دیتابیس اصلی بازیابی می‌شود.",
+                () => {
+                    commands = [...DEFAULT_COMMANDS];
+                    bookmarks = [];
+                    saveDatabase();
+                    saveBookmarks();
+                    renderCommands();
+                    renderBookmarks();
+                    showToast("دیتابیس به حالت پیش‌فرض بازنشانی شد");
+                }
+            );
+        }
+
+        function openConfirmModal(title, message, onOk) {
+            document.getElementById("confirmTitle").textContent = title;
+            document.getElementById("confirmMessage").textContent = message;
+            confirmCallback = onOk;
+            document.getElementById("confirmModal").classList.remove("hidden");
+        }
+
+        function closeConfirmModal() {
+            document.getElementById("confirmModal").classList.add("hidden");
+            confirmCallback = null;
+        }
+
+        document.getElementById("confirmOkBtn").addEventListener("click", () => {
+            if (typeof confirmCallback === "function") confirmCallback();
+            closeConfirmModal();
+        });
+
+        // ==========================================
+        // رویدادهای جستجو و مقداردهی اولیه
+        // ==========================================
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+            currentQuery = e.target.value;
+            renderCommands();
+        });
+
+        document.getElementById("clearSearchBtn").addEventListener("click", () => {
+            currentQuery = "";
+            document.getElementById("searchInput").value = "";
+            renderCommands();
+            document.getElementById("searchInput").focus();
+        });
+
+        document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+            activeFilter = "all";
+            currentQuery = "";
+            document.getElementById("searchInput").value = "";
+            renderFilterChips();
+            renderCommands();
+        });
+
+        // بستن مودال با کلیک روی پس‌زمینه
+        document.getElementById("detailModal").addEventListener("click", (e) => {
+            if (e.target.id === "detailModal") closeDetailModal();
+        });
+
+        // راه‌اندازی اولیه
+        window.addEventListener("DOMContentLoaded", () => {
+            loadData();
+            updateStats();
+            renderFilterChips();
+            renderCommands();
+        });
+    </script>
+</body>
+</html>

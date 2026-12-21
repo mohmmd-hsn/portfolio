@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>جاسوسِ نزدیک | بازی گروهی</title>
+<style>
+  :root{
+    --bg: #11141c;
+    --bg2: #0c0e14;
+    --panel: #1b2030;
+    --panel2: #20263a;
+    --panel-line: rgba(202,162,58,0.22);
+    --gold: #caa23a;
+    --gold-soft: #e4c76b;
+    --red: #b23b2e;
+    --green: #4f8a5b;
+    --text: #eee9dc;
+    --muted: #8a93a8;
+    --shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; height:100%; }
+  body{
+    background:
+      radial-gradient(1200px 600px at 20% -10%, rgba(202,162,58,0.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 110%, rgba(178,59,46,0.10), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Vazirmatn', 'IRANSans', Tahoma, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 18px;
+  }
+  #app{
+    width: 100%;
+    max-width: 460px;
+  }
+  .eyebrow{
+    display:flex; align-items:center; gap:10px;
+    justify-content:center;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .eyebrow .line{ flex:1; height:1px; background: var(--panel-line); }
+  h1.brand{
+    text-align:center;
+    font-size: 28px;
+    margin: 0 0 2px;
+    color: var(--gold-soft);
+    letter-spacing: 0.5px;
+  }
+  .sub{
+    text-align:center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .screen{ display:none; }
+  .screen.active{ display:block; animation: fade .35s ease; }
+  @keyframes fade{ from{ opacity:0; transform: translateY(6px);} to{opacity:1; transform:none;} }
+
+  .panel{
+    background: linear-gradient(180deg, var(--panel), var(--panel2));
+    border: 1px solid var(--panel-line);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .stockline{
+    text-align:center; font-size:11.5px; color: var(--muted);
+    margin-bottom: 16px; display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .stockline b{ color: var(--gold-soft); }
+  .resetWordsBtn{
+    background:none; border:none; color: var(--muted); text-decoration:underline;
+    font-family:inherit; font-size:11.5px; cursor:pointer; padding:0;
+  }
+  .resetWordsBtn:hover{ color: var(--gold-soft); }
+
+  .field{ margin-bottom: 18px; }
+  .field-label{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size: 14px; color: var(--text); margin-bottom: 10px;
+  }
+  .field-label b{ color: var(--gold-soft); font-weight: 700;}
+  .stepper{
+    display:flex; align-items:center; justify-content:space-between;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--panel-line);
+    border-radius: 14px;
+    padding: 6px;
+  }
+  .stepper button{
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(202,162,58,0.12);
+    color: var(--gold-soft);
+    font-size: 20px;
+    cursor:pointer;
+    transition: background .15s, transform .1s;
+  }
+  .stepper button:active{ transform: scale(0.92); }
+  .stepper button:hover{ background: rgba(202,162,58,0.22); }
+  .stepper .val{
+    font-size: 22px; font-weight:700; color: var(--text);
+    min-width: 40px; text-align:center;
+  }
+  .hint{ font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.7;}
+
+  textarea{
+    width:100%;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    color: var(--text);
+    padding: 12px;
+    font-family: inherit;
+    font-size: 13.5px;
+    resize: vertical;
+    min-height: 54px;
+  }
+  textarea::placeholder{ color: #5c6478; }
+
+  .timeChoices{ display:flex; gap:8px; }
+  .timeChoices button{
+    flex:1;
+    padding: 10px 0;
+    border-radius: 10px;
+    border: 1px solid var(--panel-line);
+    background: rgba(0,0,0,0.2);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    cursor:pointer;
+    transition: all .15s;
+  }
+  .timeChoices button.on{
+    background: rgba(202,162,58,0.18);
+    color: var(--gold-soft);
+    border-color: var(--gold);
+    font-weight:700;
+  }
+
+  .btn-main{
+    width:100%;
+    padding: 15px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+    color: #1b1503;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(202,162,58,0.25);
+    transition: transform .12s, opacity .15s;
+  }
+  .btn-main:active{ transform: scale(0.98); }
+  .btn-main:disabled{ opacity:0.6; cursor:default; }
+  .btn-ghost{
+    width:100%;
+    padding: 13px;
+    border-radius: 14px;
+    border: 1px solid var(--panel-line);
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    cursor:pointer;
+    margin-top: 10px;
+  }
+  .btn-ghost:hover{ color: var(--text); border-color: var(--gold); }
+
+  /* ---- reveal card ---- */
+  .turn-label{
+    text-align:center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .turn-name{
+    text-align:center;
+    color: var(--gold-soft);
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 18px;
+  }
+  .card{
+    position: relative;
+    background: var(--panel2);
+    border: 1px solid var(--panel-line);
+    border-radius: 16px;
+    min-height: 230px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding: 24px;
+    overflow:hidden;
+    box-shadow: var(--shadow);
+  }
+  .card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:10px;
+    background-image: repeating-linear-gradient(115deg, var(--bg) 0 8px, transparent 8px 16px);
+    background-color: var(--panel2);
+  }
+  .card.locked .stamp{
+    position:absolute;
+    color: rgba(178,59,46,0.55);
+    border: 3px solid rgba(178,59,46,0.55);
+    padding: 4px 14px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 15px;
+    transform: rotate(-14deg);
+    letter-spacing: 2px;
+    top: 34px;
+  }
+  .lock-icon{ font-size: 34px; margin-bottom: 14px; opacity:0.85; }
+  .card .prompt{
+    color: var(--muted);
+    font-size: 13.5px;
+    text-align:center;
+    margin-top: 6px;
+    line-height:1.8;
+  }
+  .reveal-btn{
+    margin-top: 18px;
+    padding: 12px 26px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(202,162,58,0.15);
+    color: var(--gold-soft);
+    font-family: inherit;
+    font-weight:700;
+    font-size: 14px;
+    cursor:pointer;
+    border: 1px solid var(--gold);
+  }
+  .card .cat{
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing:1px;
+    margin-bottom: 10px;
+  }
+  .card .word{
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--gold-soft);
+    text-align:center;
+  }
+  .progress-dots{
+    display:flex; justify-content:center; gap:6px; margin-top: 18px;
+  }
+  .progress-dots span{
+    width:7px; height:7px; border-radius:50%;
+    background: var(--panel-line);
+  }
+  .progress-dots span.done{ background: var(--gold); }
+  .progress-dots span.current{ background: var(--gold-soft); box-shadow: 0 0 0 3px rgba(202,162,58,0.25); }
+
+  /* ---- discussion / timer ---- */
+  .timer-wrap{ display:flex; justify-content:center; margin: 6px 0 20px; }
+  .ring{
+    width: 190px; height:190px; border-radius:50%;
+    background: conic-gradient(var(--gold) calc(var(--pct,100)*1%), rgba(255,255,255,0.06) 0);
+    display:flex; align-items:center; justify-content:center;
+    transition: background 1s linear;
+  }
+  .ring-inner{
+    width: 158px; height:158px; border-radius:50%;
+    background: var(--bg2);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border: 1px solid var(--panel-line);
+  }
+  .ring-inner .time{ font-size: 34px; font-weight:900; color:var(--gold-soft); }
+  .ring-inner .lbl{ font-size:11px; color:var(--muted); margin-top:4px;}
+  .timer-controls{ display:flex; gap:10px; margin-bottom: 14px;}
+  .timer-controls button{
+    flex:1; padding: 12px; border-radius: 12px; border: 1px solid var(--panel-line);
+    background: rgba(0,0,0,0.2); color: var(--text); font-family:inherit; font-size:14px; cursor:pointer;
+  }
+  .infoline{
+    font-size: 13px; color: var(--muted); line-height: 1.9; text-align:center; margin-bottom:18px;
+  }
+  .players-strip{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom: 18px;
+  }
+  .players-strip span{
+    font-size: 12px; padding: 5px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.05); color: var(--muted); border:1px solid var(--panel-line);
+  }
+
+  /* ---- results ---- */
+  .result-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 12px 14px; border-radius: 12px;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--panel-line);
+    margin-bottom: 8px;
+  }
+  .result-row.spy{ border-color: rgba(178,59,46,0.6); background: rgba(178,59,46,0.08); }
+  .result-name{ font-weight:700; font-size:14px; }
+  .result-tag{ font-size: 11px; padding:3px 9px; border-radius:999px; font-weight:700; }
+  .result-tag.spy{ background: var(--red); color:#fff; }
+  .result-tag.civ{ background: rgba(79,138,91,0.25); color:#9fe0ac; }
+  .result-word{ font-size: 12.5px; color: var(--muted); }
+
+  .word-pair-box{
+    display:flex; justify-content:space-around; text-align:center; margin: 16px 0 22px;
+  }
+  .word-pair-box div span.k{ display:block; font-size:11px; color:var(--muted); margin-bottom:4px;}
+  .word-pair-box div span.v{ font-size:18px; font-weight:800; color: var(--gold-soft); }
+
+  .toast{
+    text-align:center; font-size:11.5px; color: var(--gold-soft);
+    background: rgba(202,162,58,0.1); border:1px solid var(--panel-line);
+    border-radius:10px; padding:8px; margin-bottom:14px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="eyebrow"><span class="line"></span><span>پرونده محرمانه</span><span class="line"></span></div>
+  <h1 class="brand">جاسوسِ نزدیک</h1>
+  <div class="sub">همه یک کلمه می‌گیرند، جاسوس یک کلمه‌ی شبیه ولی متفاوت</div>
+
+  <!-- SETUP -->
+  <div class="screen active" id="screen-setup">
+    <div class="stockline">
+      <span id="stockText">در حال بررسی کلمات...</span>
+      <button class="resetWordsBtn" onclick="resetWordHistory()">بازنشانی لیست کلمات</button>
+    </div>
+    <div class="panel">
+      <div class="field">
+        <div class="field-label">تعداد بازیکن‌ها <b id="pCountLabel">۴</b></div>
+        <div class="stepper">
+          <button onclick="changePlayers(-1)">−</button>
+          <div class="val" id="pCountVal">4</div>
+          <button onclick="changePlayers(1)">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">تعداد جاسوس‌ها <b id="sCountLabel">۱</b></div>
+        <div class="stepper">
+          <button onclick="changeSpies(-1)">−</button>
+          <div class="val" id="sCountVal">1</div>
+          <button onclick="changeSpies(1)">+</button>
+        </div>
+        <div class="hint">جاسوس‌ها یک کلمه‌ی نزدیک به کلمه‌ی اصلی می‌گیرند، نه بی‌اطلاعی کامل.</div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">زمان بحث برای هر دور</div>
+        <div class="timeChoices" id="timeChoices">
+          <button data-t="120" onclick="setTime(120,this)">۲ دقیقه</button>
+          <button data-t="180" class="on" onclick="setTime(180,this)">۳ دقیقه</button>
+          <button data-t="300" onclick="setTime(300,this)">۵ دقیقه</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label">اسم بازیکن‌ها (اختیاری)</div>
+        <textarea id="namesInput" placeholder="مثلاً: علی، سارا، رضا، مریم — با ویرگول جدا کن"></textarea>
+      </div>
+
+      <button class="btn-main" id="startBtn" onclick="startGame()">شروع بازی</button>
+    </div>
+  </div>
+
+  <!-- REVEAL -->
+  <div class="screen" id="screen-reveal">
+    <div class="turn-label">گوشی رو بده دست</div>
+    <div class="turn-name" id="revealPlayerName">—</div>
+
+    <div class="card locked" id="revealCard">
+      <div class="stamp">محرمانه</div>
+      <div class="lock-icon">🔒</div>
+      <div class="prompt">مطمئن شو بقیه صفحه رو نمی‌بینن،<br>بعد کارتت رو باز کن.</div>
+      <button class="reveal-btn" onclick="showCard()">نمایش کارت</button>
+    </div>
+
+    <div class="progress-dots" id="progressDots"></div>
+  </div>
+
+  <!-- DISCUSS -->
+  <div class="screen" id="screen-discuss">
+    <div class="panel">
+      <div class="infoline">
+        هر نفر به نوبت یک جمله درباره‌ی کلمه‌اش می‌گه، بدون اینکه مستقیم کلمه رو لو بده.
+        بعد رأی‌گیری کنید و جاسوس رو پیدا کنید!
+      </div>
+      <div class="timer-wrap">
+        <div class="ring" id="ring" style="--pct:100">
+          <div class="ring-inner">
+            <div class="time" id="timeLeft">۰۳:۰۰</div>
+            <div class="lbl">زمان باقی‌مانده</div>
+          </div>
+        </div>
+      </div>
+      <div class="timer-controls">
+        <button id="startPauseBtn" onclick="toggleTimer()">شروع</button>
+        <button onclick="resetTimer()">ریست</button>
+      </div>
+      <div class="players-strip" id="playersStrip"></div>
+      <button class="btn-main" onclick="goToResults()">پایان و نمایش جاسوس‌ها</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-results">
+    <div class="panel">
+      <div class="toast" id="resetToast" style="display:none;">لیست کلمات تموم شده بود، از اول شروع شد 🔁</div>
+      <div class="word-pair-box">
+        <div><span class="k">کلمه‌ی اصلی</span><span class="v" id="resCiv">—</span></div>
+        <div><span class="k">کلمه‌ی جاسوس</span><span class="v" id="resSpy">—</span></div>
+      </div>
+      <div id="resultsList"></div>
+      <button class="btn-main" id="nextRoundBtn" onclick="playAgainSamePlayers()" style="margin-top:16px;">دور بعدی، همین بازیکن‌ها</button>
+      <button class="btn-ghost" onclick="backToSetup()">تنظیمات جدید</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------------- word pairs (civilian, spy) ---------------- */
+const WORD_PAIRS = [
+  ["سیب","گلابی"], ["پرتقال","نارنگی"], ["توت‌فرنگی","تمشک"], ["هندوانه","خربزه"],
+  ["گربه","ببر"], ["سگ","گرگ"], ["شیر","پلنگ"], ["اسب","الاغ"], ["مرغ","بوقلمون"],
+  ["زرافه","شتر"], ["فیل","کرگدن"], ["پنگوئن","اردک"], ["عقاب","شاهین"],
+  ["لاک‌پشت","سوسمار"], ["دلفین","نهنگ"],
+  ["دریا","اقیانوس"], ["رودخانه","دریاچه"], ["کوه","تپه"], ["جنگل","بیشه"],
+  ["برف","تگرگ"], ["باران","رگبار"], ["پیتزا","لازانیا"], ["همبرگر","ساندویچ"],
+  ["چای","قهوه"], ["آبمیوه","اسموتی"], ["دکتر","پرستار"], ["معلم","استاد"],
+  ["پلیس","سرباز"], ["خلبان","مهماندار"], ["مداد","خودکار"], ["دفتر","کتاب"],
+  ["کیف","چمدان"], ["کفش","دمپایی"], ["پیراهن","تی‌شرت"], ["ماشین","موتورسیکلت"],
+  ["اتوبوس","مینی‌بوس"], ["قطار","مترو"], ["هواپیما","هلیکوپتر"], ["کشتی","قایق"],
+  ["گیتار","ویولن"], ["پیانو","ارگ"], ["فوتبال","فوتسال"], ["بسکتبال","والیبال"],
+  ["شنا","غواصی"], ["کوهنوردی","سنگ‌نوردی"], ["روزنامه","مجله"], ["گوشی","تبلت"],
+  ["یخچال","فریزر"], ["اجاق‌گاز","مایکروویو"], ["چتر","بارانی"], ["عینک","عینک آفتابی"],
+  ["ساعت مچی","ساعت دیواری"], ["النگو","دستبند"], ["گوشواره","گردنبند"],
+  ["نان","کیک"], ["برنج","ماکارونی"], ["سالاد","اسپاگتی"], ["قهوه‌خانه","کافه"],
+  ["پارک","باغ‌وحش"], ["مسجد","کلیسا"], ["استخر","دریاچه مصنوعی"],
+  ["دوچرخه","اسکیت"], ["برج ایفل","برج آزادی"], ["موزه","کتابخانه"],
+  ["تئاتر","سینما"], ["کنسرت","جشنواره"], ["دانشگاه","مدرسه"],
+  ["کارخانه","انبار"], ["فروشگاه","بازار"], ["رستوران","کافه‌رستوران"],
+  ["پاسپورت","کارت شناسایی"], ["کوله‌پشتی","کیف دستی"],
+  ["برج مراقبت","فرودگاه"], ["توربین","پروانه هواپیما"], ["رادار","قطب‌نما"],
+  ["باند فرود","باند تاکسی"], ["کاپیتان","خدمه پرواز"], ["موبایل","ساعت هوشمند"],
+  ["دوربین","دوربین فیلمبرداری"], ["نقاشی","مجسمه"], ["شمع","فانوس"]
+];
+
+const faDigits = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+function toFa(n){ return String(n).split("").map(d => faDigits[+d] ?? d).join(""); }
+
+/* ---------------- state ---------------- */
+let numPlayers = 4;
+let numSpies = 1;
+let discussSeconds = 180;
+let remaining = 180;
+let timerInterval = null;
+let timerRunning = false;
+
+let playerNames = [];
+let spyIndexes = [];
+let civWord = "", spyWord = "";
+let revealIndex = 0;
+let cardShown = false;
+
+/* ---------------- persistent word history (no repeats) ---------------- */
+const STORAGE_KEY = 'usedWordPairIndexes';
+
+async function getUsedIndexes(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){ /* storage unavailable or key not found yet, that's fine */ }
+  return [];
+}
+
+async function saveUsedIndexes(arr){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }catch(e){ /* ignore storage errors */ }
+}
+
+async function pickPair(){
+  let used = await getUsedIndexes();
+  let available = WORD_PAIRS.map((_, i) => i).filter(i => !used.includes(i));
+  let didReset = false;
+  if(available.length === 0){
+    used = [];
+    available = WORD_PAIRS.map((_, i) => i);
+    didReset = true;
+  }
+  const idx = available[Math.floor(Math.random() * available.length)];
+  used.push(idx);
+  await saveUsedIndexes(used);
+  return { pair: WORD_PAIRS[idx], didReset, remainingAfter: WORD_PAIRS.length - used.length };
+}
+
+async function resetWordHistory(){
+  await saveUsedIndexes([]);
+  await refreshStockLine();
+}
+
+async function refreshStockLine(){
+  const used = await getUsedIndexes();
+  const left = WORD_PAIRS.length - used.length;
+  document.getElementById('stockText').innerHTML =
+    'کلمات باقی‌مانده: <b>' + toFa(left) + '</b> از ' + toFa(WORD_PAIRS.length);
+}
+
+/* ---------------- setup screen controls ---------------- */
+function maxSpiesFor(n){ return Math.max(1, Math.floor(n/2) - (n%2===0?1:0)) || 1; }
+
+function changePlayers(delta){
+  numPlayers = Math.min(12, Math.max(3, numPlayers + delta));
+  document.getElementById('pCountVal').textContent = numPlayers;
+  document.getElementById('pCountLabel').textContent = toFa(numPlayers);
+  const cap = maxSpiesFor(numPlayers);
+  if(numSpies > cap){ numSpies = cap; }
+  document.getElementById('sCountVal').textContent = numSpies;
+  document.getElementById('sCountLabel').textContent = toFa(numSpies);
+}
+function changeSpies(delta){
+  const cap = maxSpiesFor(numPlayers);
+  numSpies = Math.min(cap, Math.max(1, numSpies + delta));
+  document.getElementById('sCountVal').textContent = numSpies;
+  document.getElementById('sCountLabel').textContent = toFa(numSpies);
+}
+function setTime(t, btn){
+  discussSeconds = t;
+  document.querySelectorAll('#timeChoices button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+/* ---------------- game start ---------------- */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+async function startGame(){
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true; btn.textContent = 'در حال آماده‌سازی...';
+
+  const raw = document.getElementById('namesInput').value.trim();
+  if(raw){
+    playerNames = raw.split(/[،,]/).map(s=>s.trim()).filter(Boolean);
+  } else {
+    playerNames = [];
+  }
+  while(playerNames.length < numPlayers){
+    playerNames.push('بازیکن ' + toFa(playerNames.length+1));
+  }
+  playerNames = playerNames.slice(0, numPlayers);
+
+  const { pair, didReset } = await pickPair();
+  civWord = pair[0];
+  spyWord = pair[1];
+  window.__lastRoundReset = didReset;
+
+  const order = shuffle([...Array(numPlayers).keys()]);
+  spyIndexes = order.slice(0, numSpies);
+
+  revealIndex = 0;
+  cardShown = false;
+  btn.disabled = false; btn.textContent = 'شروع بازی';
+  showScreen('screen-reveal');
+  renderRevealTurn();
+}
+
+/* ---------------- reveal flow ---------------- */
+function renderRevealTurn(){
+  document.getElementById('revealPlayerName').textContent = playerNames[revealIndex];
+  document.getElementById('revealCard').className = 'card locked';
+  document.getElementById('revealCard').innerHTML = `
+      <div class="stamp">محرمانه</div>
+      <div class="lock-icon">🔒</div>
+      <div class="prompt">مطمئن شو بقیه صفحه رو نمی‌بینن،<br>بعد کارتت رو باز کن.</div>
+      <button class="reveal-btn" onclick="showCard()">نمایش کارت</button>
+  `;
+  cardShown = false;
+
+  const dotsWrap = document.getElementById('progressDots');
+  dotsWrap.innerHTML = '';
+  for(let i=0;i<numPlayers;i++){
+    const d = document.createElement('span');
+    if(i < revealIndex) d.className = 'done';
+    else if(i === revealIndex) d.className = 'current';
+    dotsWrap.appendChild(d);
+  }
+}
+
+function showCard(){
+  const isSpy = spyIndexes.includes(revealIndex);
+  const word = isSpy ? spyWord : civWord;
+  document.getElementById('revealCard').className = 'card';
+  document.getElementById('revealCard').innerHTML = `
+      <div class="cat">کلمه‌ی تو</div>
+      <div class="word">${word}</div>
+      <button class="reveal-btn" onclick="nextFromReveal()">دیدم، مخفی کن</button>
+  `;
+  cardShown = true;
+}
+
+function nextFromReveal(){
+  revealIndex++;
+  if(revealIndex >= numPlayers){
+    startDiscussScreen();
+  } else {
+    renderRevealTurn();
+  }
+}
+
+/* ---------------- discuss screen ---------------- */
+function startDiscussScreen(){
+  showScreen('screen-discuss');
+  const strip = document.getElementById('playersStrip');
+  strip.innerHTML = '';
+  playerNames.forEach(n => {
+    const s = document.createElement('span');
+    s.textContent = n;
+    strip.appendChild(s);
+  });
+  resetTimer();
+}
+
+function updateRingDisplay(){
+  const pct = Math.max(0, Math.round((remaining/discussSeconds)*100));
+  document.getElementById('ring').style.setProperty('--pct', pct);
+  const m = Math.floor(remaining/60), s = remaining%60;
+  document.getElementById('timeLeft').textContent =
+    toFa(String(m).padStart(2,'0')) + ':' + toFa(String(s).padStart(2,'0'));
+}
+
+function toggleTimer(){
+  const btn = document.getElementById('startPauseBtn');
+  if(timerRunning){
+    clearInterval(timerInterval);
+    timerRunning = false;
+    btn.textContent = 'ادامه';
+  } else {
+    if(remaining <= 0) remaining = discussSeconds;
+    timerRunning = true;
+    btn.textContent = 'توقف';
+    timerInterval = setInterval(()=>{
+      remaining--;
+      if(remaining <= 0){
+        remaining = 0;
+        updateRingDisplay();
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = 'شروع';
+        return;
+      }
+      updateRingDisplay();
+    },1000);
+  }
+}
+
+function resetTimer(){
+  clearInterval(timerInterval);
+  timerRunning = false;
+  remaining = discussSeconds;
+  document.getElementById('startPauseBtn').textContent = 'شروع';
+  updateRingDisplay();
+}
+
+/* ---------------- results ---------------- */
+async function goToResults(){
+  clearInterval(timerInterval);
+  timerRunning = false;
+  document.getElementById('resCiv').textContent = civWord;
+  document.getElementById('resSpy').textContent = spyWord;
+  document.getElementById('resetToast').style.display = window.__lastRoundReset ? 'block' : 'none';
+
+  const list = document.getElementById('resultsList');
+  list.innerHTML = '';
+  playerNames.forEach((name, i) => {
+    const isSpy = spyIndexes.includes(i);
+    const row = document.createElement('div');
+    row.className = 'result-row' + (isSpy ? ' spy' : '');
+    row.innerHTML = `
+      <div>
+        <div class="result-name">${name}</div>
+        <div class="result-word">${isSpy ? spyWord : civWord}</div>
+      </div>
+      <div class="result-tag ${isSpy ? 'spy' : 'civ'}">${isSpy ? 'جاسوس' : 'خودی'}</div>
+    `;
+    list.appendChild(row);
+  });
+
+  showScreen('screen-results');
+}
+
+async function playAgainSamePlayers(){
+  const nextBtn = document.getElementById('nextRoundBtn');
+  nextBtn.disabled = true; nextBtn.textContent = 'در حال آماده‌سازی...';
+
+  const { pair, didReset } = await pickPair();
+  civWord = pair[0];
+  spyWord = pair[1];
+  window.__lastRoundReset = didReset;
+
+  const order = shuffle([...Array(numPlayers).keys()]);
+  spyIndexes = order.slice(0, numSpies);
+  revealIndex = 0;
+  cardShown = false;
+
+  nextBtn.disabled = false; nextBtn.textContent = 'دور بعدی، همین بازیکن‌ها';
+  showScreen('screen-reveal');
+  renderRevealTurn();
+}
+
+function backToSetup(){
+  showScreen('screen-setup');
+  refreshStockLine();
+}
+
+/* ---------------- helpers ---------------- */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+updateRingDisplay();
+refreshStockLine();
+</script>
+</body>
+</html>

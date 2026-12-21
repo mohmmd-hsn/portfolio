@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>تایپو مستر | آموزش تایپ ده‌انگشتی فارسی و انگلیسی</title>
+    <meta name="claude:search" content="آموزش تایپ ده انگشتی فارسی و انگلیسی با درس‌های مرحله‌ای، کیبورد و دست‌های راهنما و بازی‌های شهاب‌سنگ و مسابقه. Persian and English touch typing trainer with lessons and games.">
+    <style>:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:#0b1020}header{top:env(safe-area-inset-top,0)!important}</style>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Google Fonts: Vazirmatn for Persian & JetBrains Mono / Inter for English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Vazirmatn', 'monospace'],
+                    },
+                    colors: {
+                        darkbg: '#121316',
+                        darkcard: '#1b1d22',
+                        darkkey: '#2a2d35',
+                        accent: '#29b6f6',
+                        accentdark: '#0288d1',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar & Base Transitions */
+        body {
+            font-family: 'Vazirmatn', 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .en-font {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .mono-en {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Typing Cursor & Character Styling */
+        .char-box {
+            position: relative;
+            display: inline-block;
+            border-radius: 4px;
+            padding: 0 1px;
+            transition: all 0.08s ease;
+        }
+
+        .char-current {
+            background-color: rgba(41, 182, 246, 0.28);
+            color: #38bdf8;
+            border-bottom: 3px solid #29b6f6;
+            animation: pulseCursor 1s infinite;
+        }
+
+        .char-correct {
+            color: #4ade80;
+        }
+
+        html:not(.dark) .char-correct {
+            color: #16a34a;
+        }
+
+        .char-wrong {
+            background-color: rgba(239, 68, 68, 0.3);
+            color: #f87171;
+            text-decoration: underline wavy #ef4444;
+        }
+
+        @keyframes pulseCursor {
+            0%, 100% { border-bottom-color: #29b6f6; }
+            50% { border-bottom-color: transparent; }
+        }
+
+        /* Keyboard Key Styling */
+        .kb-key {
+            user-select: none;
+            transition: transform 0.06s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        html:not(.dark) .kb-key {
+            box-shadow: 0 3px 0 rgba(148, 163, 184, 0.6);
+        }
+
+        .kb-key-active {
+            background-color: #29b6f6 !important;
+            color: #ffffff !important;
+            transform: translateY(1px);
+            box-shadow: 0 0 16px rgba(41, 182, 246, 0.75), 0 2px 0 #0288d1 !important;
+            border-color: #7dd3fc !important;
+        }
+
+        .kb-key-pressed-ok {
+            background-color: #22c55e !important;
+            color: #fff !important;
+            transform: translateY(3px);
+            box-shadow: 0 0 0 transparent !important;
+        }
+
+        .kb-key-pressed-err {
+            background-color: #ef4444 !important;
+            color: #fff !important;
+            transform: translateY(3px);
+            animation: shakeKey 0.2s ease-in-out;
+        }
+
+        @keyframes shakeKey {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        /* Finger Indicator Glow */
+        .finger-pill {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .finger-pill-active {
+            transform: translateY(-6px) scale(1.12);
+            box-shadow: 0 0 14px currentColor;
+            opacity: 1 !important;
+        }
+
+        /* Game Canvas */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Subtle glassmorphism */
+        .glass-panel {
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-darkbg dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar (Inspired by Typeo) -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-[#0f172a]/95 border-b border-slate-200 dark:border-slate-800 glass-panel">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Brand & Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-cyan-400 flex items-center justify-center text-white shadow-lg shadow-sky-500/30">
+                    <i data-lucide="keyboard" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight flex items-center gap-1.5">
+                        <span id="app-title">تایپو مستر</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30">PRO</span>
+                    </h1>
+                    <p id="app-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">آموزش تایپ ده‌انگشتی با کلمات واقعی</p>
+                </div>
+            </div>
+
+            <!-- Main Nav Tabs -->
+            <nav class="flex items-center bg-slate-200/70 dark:bg-slate-800/80 p-1 rounded-xl">
+                <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 shadow-sm text-sky-600 dark:text-sky-400">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                    <span data-i18n="navLessons">درس‌ها</span>
+                </button>
+                <button onclick="switchView('games')" id="nav-games" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-sky-500">
+                    <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                    <span data-i18n="navGames">بازی‌های آموزشی</span>
+                </button>
+            </nav>
+
+            <!-- Controls: Language Switcher, Sound, Theme -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Language Toggle -->
+                <button onclick="toggleLanguage()" id="lang-toggle-btn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-xs sm:text-sm font-bold transition" title="تغییر زبان / Switch Language">
+                    <i data-lucide="globe" class="w-4 h-4"></i>
+                    <span id="lang-label">فارسی / EN</span>
+                </button>
+
+                <!-- Sound Toggle -->
+                <button onclick="toggleSound()" id="sound-btn" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition" title="صدا / Sound">
+                    <i data-lucide="volume-2" id="sound-icon" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition" title="تغییر پوسته / Theme">
+                    <i data-lucide="sun" id="theme-icon" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5">
+
+        <!-- ==================== VIEW 1: CURRICULUM DASHBOARD ==================== -->
+        <section id="view-dashboard" class="space-y-6">
+            <!-- User Stats Summary Banner (Inspired by Typeo Top Dashboard) -->
+            <div class="bg-white dark:bg-darkcard rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-slate-50 dark:bg-[#15171b] p-3.5 rounded-xl border border-slate-200/60 dark:border-slate-800/80 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="star" class="w-5 h-5 fill-amber-400"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400" data-i18n="statStars">ستاره‌های کسب‌شده</div>
+                            <div id="dash-stars" class="text-lg sm:text-xl font-extrabold text-amber-400">0 / 48</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-[#15171b] p-3.5 rounded-xl border border-slate-200/60 dark:border-slate-800/80 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="gauge" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400" data-i18n="statAvgWpm">میانگین سرعت</div>
+                            <div class="text-lg sm:text-xl font-extrabold text-sky-400"><span id="dash-wpm">0</span> <span class="text-xs font-normal text-slate-400">WPM</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-[#15171b] p-3.5 rounded-xl border border-slate-200/60 dark:border-slate-800/80 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400" data-i18n="statCompleted">مراحل تکمیل‌شده</div>
+                            <div id="dash-completed" class="text-lg sm:text-xl font-extrabold text-emerald-400">0 / 16</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-[#15171b] p-3.5 rounded-xl border border-slate-200/60 dark:border-slate-800/80 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="award" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400" data-i18n="statRank">سطح مهارت</div>
+                            <div id="dash-rank" class="text-sm sm:text-base font-bold text-purple-400">تازه‌کار</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter / Info Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 id="curriculum-heading" class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                        <span data-i18n="curriculumTitle">مسیر آموزش گام‌به‌گام (کلمات واقعی)</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="curriculumDesc">
+                        برخلاف روش‌های سنتی، هر درس بلافاصله حروف جدید را با حروف قبلی ترکیب کرده و کلمات واقعی می‌سازد.
+                    </p>
+                </div>
+
+                <!-- Quick Custom Text Practice Button -->
+                <button onclick="openCustomTextModal()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-sky-500 hover:text-white dark:hover:bg-sky-600 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                    <i data-lucide="file-edit" class="w-4 h-4"></i>
+                    <span data-i18n="customTextBtn">تمرین با متن دلخواه</span>
+                </button>
+            </div>
+
+            <!-- Lessons Grid (Typeo Card Style) -->
+            <div id="lessons-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: TYPING PRACTICE ARENA ==================== -->
+        <section id="view-practice" class="hidden space-y-4">
+            <!-- Top Lesson Control Bar (Matching Typeo Screenshot 1) -->
+            <div class="bg-white dark:bg-darkcard rounded-2xl p-3 sm:p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <button onclick="switchView('dashboard')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="بازگشت به فهرست">
+                        <i data-lucide="arrow-right" id="back-arrow-icon" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="practice-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-400">درس ۱</span>
+                            <h2 id="practice-title" class="font-bold text-sm sm:text-base">ردیف وسط: ب - ی - ت - ن</h2>
+                        </div>
+                        <p id="practice-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">کلمات واقعی ساخته شده با حروف پایه</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons & Live Metrics -->
+                <div class="flex items-center gap-3 sm:gap-5 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2.5 sm:pt-0 border-slate-200 dark:border-slate-800">
+                    <!-- Metrics -->
+                    <div class="flex items-center gap-4 text-xs sm:text-sm">
+                        <div class="flex items-center gap-1.5" title="دقت تایپ">
+                            <span class="text-base">🎯</span>
+                            <div>
+                                <span class="text-slate-400 text-[11px] block leading-none" data-i18n="metricAccuracy">دقت</span>
+                                <span id="live-accuracy" class="font-bold text-emerald-400">100%</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5" title="سرعت تایپ (کلمه در دقیقه)">
+                            <span class="text-base">🚀</span>
+                            <div>
+                                <span class="text-slate-400 text-[11px] block leading-none" data-i18n="metricSpeed">سرعت</span>
+                                <span id="live-wpm" class="font-bold text-sky-400">0</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5" title="زمان سپری‌شده">
+                            <span class="text-base">⏱️</span>
+                            <div>
+                                <span class="text-slate-400 text-[11px] block leading-none" data-i18n="metricTime">زمان</span>
+                                <span id="live-timer" class="font-bold font-mono text-amber-400">00:00</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5" title="تعداد خطاها">
+                            <span class="text-base">⚠️</span>
+                            <div>
+                                <span class="text-slate-400 text-[11px] block leading-none" data-i18n="metricErrors">خطاها</span>
+                                <span id="live-errors" class="font-bold text-rose-400">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Restart & Keyboard Toggle -->
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="restartCurrentLesson()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-sky-500 hover:text-white transition" title="شروع مجدد تمرین (Tab + Enter)">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="toggleKeyboardVisibility()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-sky-500 hover:text-white transition" title="نمایش/مخفی کردن کیبورد">
+                            <i data-lucide="keyboard" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing Text Display Box -->
+            <div onclick="focusHiddenInput()" class="relative bg-white dark:bg-[#1a1c20] rounded-2xl p-5 sm:p-8 border-2 border-slate-200 dark:border-slate-800 focus-within:border-sky-500/60 shadow-inner cursor-text transition">
+                <!-- Progress Bar at top of text box -->
+                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-5">
+                    <div id="lesson-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-400 transition-all duration-150" style="width: 0%"></div>
+                </div>
+
+                <!-- Focus Warning Overlay -->
+                <div id="focus-overlay" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-xs rounded-2xl z-10 flex flex-col items-center justify-center text-white gap-2">
+                    <i data-lucide="mouse-pointer-click" class="w-8 h-8 text-sky-400 animate-bounce"></i>
+                    <p class="font-bold text-sm sm:text-base" data-i18n="clickToFocus">برای ادامه تایپ اینجا کلیک کنید</p>
+                </div>
+
+                <!-- Target Text Container -->
+                <div id="typing-text-container" class="text-xl sm:text-2xl md:text-[26px] leading-[2.1] sm:leading-[2.2] font-medium select-none break-words tracking-wide">
+                    <!-- Characters injected here -->
+                </div>
+
+                <!-- Hidden Input for Mobile & Desktop IME Support -->
+                <input type="text" id="hidden-typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="opacity-0 absolute inset-0 w-full h-full cursor-text -z-10">
+            </div>
+
+            <!-- Interactive On-Screen Keyboard & Finger Guide -->
+            <div id="keyboard-wrapper" class="bg-white dark:bg-[#16181d] rounded-2xl p-3 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-lg space-y-3">
+                <!-- Active Finger Instruction Banner -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-block w-3 h-3 rounded-full bg-sky-400 animate-ping"></span>
+                        <span class="text-slate-500 dark:text-slate-400" data-i18n="nextKeyLabel">کلید بعدی:</span>
+                        <kbd id="next-key-badge" class="px-2.5 py-0.5 rounded-lg bg-sky-500 text-white font-bold shadow">ب</kbd>
+                    </div>
+                    <div class="flex items-center gap-2 font-semibold text-sky-600 dark:text-sky-300">
+                        <i data-lucide="hand" class="w-4 h-4"></i>
+                        <span id="finger-instruction-text">انگشت اشاره دست چپ</span>
+                    </div>
+                </div>
+
+                <!-- Keyboard Rows Container -->
+                <div id="virtual-keyboard" dir="ltr" class="max-w-3xl mx-auto space-y-1.5 sm:space-y-2 select-none">
+                    <!-- Keys generated dynamically -->
+                </div>
+
+                <!-- Visual 10-Finger Hand Guide Bar -->
+                <div dir="ltr" class="max-w-2xl mx-auto pt-2 border-t border-slate-200 dark:border-slate-800/80">
+                    <div class="grid grid-cols-2 gap-4 sm:gap-8 text-center">
+                        <!-- Left Hand -->
+                        <div class="space-y-1">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400" data-i18n="leftHand">دست چپ / Left Hand</div>
+                            <div class="flex items-end justify-center gap-1.5 sm:gap-2 h-12">
+                                <div id="finger-L5" class="finger-pill w-6 sm:w-8 h-7 rounded-t-full bg-rose-500/20 border border-rose-500/50 text-rose-400 text-[10px] flex items-center justify-center font-bold opacity-50" title="انگشت کوچک چپ">L5</div>
+                                <div id="finger-L4" class="finger-pill w-6 sm:w-8 h-9 rounded-t-full bg-amber-500/20 border border-amber-500/50 text-amber-400 text-[10px] flex items-center justify-center font-bold opacity-50" title="انگشت حلقه چپ">L4</div>
+                                <div id="finger-L3" class="finger-pill w-6 sm:w-8 h-11 rounded-t-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 text-[10px] flex items-center justify-center font-bold opacity-50" title="انگشت میانی چپ">L3</div>
+                                <div id="finger-L2" class="finger-pill w-6 sm:w-8 h-10 rounded-t-full bg-sky-500/20 border border-sky-500/50 text-sky-400 text-[10px] flex items-center justify-center font-bold opacity-50" title="انگشت اشاره چپ">L2</div>
+                                <div id="finger-L1" class="finger-pill w-7 sm:w-9 h-6 rounded-t-full bg-purple-500/20 border border-purple-500/50 text-purple-400 text-[10px] flex items-center justify-center font-bold opacity-50" title="شست چپ (فاصله)">شست</div>
+                            </div>
+                        </div>
+
+                        <!-- Right Hand -->
+                        <div class="space-y-1">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400" data-i18n="rightHand">دست راست / Right Hand</div>
+                            <div class="flex items-end justify-center gap-1.5 sm:gap-2 h-12">
+                                <div id="finger-R1" class="finger-pill w-7 sm:w-9 h-6 rounded-t-full bg-purple-500/20 border border-purple-500/50 text-purple-400 text-[10px] flex items-center justify-center font-bold opacity-50" title="شست راست (فاصله)">شست</div>
+                                <div id="finger-R2" class="finger-pill w-6 sm:w-8 h-10 rounded-t-full bg-sky-500/20 border border-sky-500/50 text-sky-400 text-[10px] flex items-center justify-center font-bold opacity-50" title="انگشت اشاره راست">R2</div>
+                                <div id="finger-R3" class="finger-pill w-6 sm:w-8 h-11 rounded-t-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 text-[10px] flex items-center justify-center font-bold opacity-50" title="انگشت میانی راست">R3</div>
+                                <div id="finger-R4" class="finger-pill w-6 sm:w-8 h-9 rounded-t-full bg-amber-500/20 border border-amber-500/50 text-amber-400 text-[10px] flex items-center justify-center font-bold opacity-50" title="انگشت حلقه راست">R4</div>
+                                <div id="finger-R5" class="finger-pill w-6 sm:w-8 h-7 rounded-t-full bg-rose-500/20 border border-rose-500/50 text-rose-400 text-[10px] flex items-center justify-center font-bold opacity-50" title="انگشت کوچک راست">R5</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: ARCADE TYPING GAMES ==================== -->
+        <section id="view-games" class="hidden space-y-6">
+            <!-- Game Selector Cards -->
+            <div id="games-menu" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Game 1 Card: Word Meteor Defense -->
+                <div class="bg-white dark:bg-darkcard rounded-2xl p-6 border border-slate-200 dark:border-slate-800 hover:border-sky-500/60 transition shadow-sm flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 text-white flex items-center justify-center text-3xl shadow-lg shadow-sky-500/20">
+                            ☄️
+                        </div>
+                        <h3 class="text-xl font-extrabold" data-i18n="game1Title">دفاع در برابر شهاب‌سنگ‌ها (Word Meteor)</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="game1Desc">
+                            شهاب‌سنگ‌های حامل کلمات واقعی به سمت پایگاه شما سقوط می‌کنند! با تایپ سریع هر کلمه، لیزر دفاعی را شلیک کرده و امتیاز و کمبو بگیرید.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-800">
+                        <span class="text-xs font-semibold text-amber-400">🏆 رکورد: <span id="meteor-highscore">0</span></span>
+                        <button onclick="startGame('meteor')" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition flex items-center gap-2">
+                            <i data-lucide="play" class="w-4 h-4"></i>
+                            <span data-i18n="playBtn">شروع بازی</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Game 2 Card: Speed Racer -->
+                <div class="bg-white dark:bg-darkcard rounded-2xl p-6 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 transition shadow-sm flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/20">
+                            🏎️
+                        </div>
+                        <h3 class="text-xl font-extrabold" data-i18n="game2Title">مسابقه سرعت توربو (Speed Racer)</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="game2Desc">
+                            در یک مسابقه هیجان‌انگیز با حریفان هوشمند رقابت کنید! هر کلمه‌ای که بدون غلط تایپ کنید به خودروی شما شتاب نیترو می‌دهد.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-800">
+                        <span class="text-xs font-semibold text-emerald-400">⚡ بیشترین سرعت: <span id="racer-highscore">0</span> WPM</span>
+                        <button onclick="startGame('racer')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition flex items-center gap-2">
+                            <i data-lucide="play" class="w-4 h-4"></i>
+                            <span data-i18n="playBtn">شروع بازی</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Game Stage Container -->
+            <div id="active-game-stage" class="hidden bg-slate-900 rounded-2xl border border-slate-700 overflow-hidden shadow-2xl">
+                <!-- Game Header Bar -->
+                <div class="bg-slate-950 px-4 py-3 flex items-center justify-between border-b border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <button onclick="exitGame()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                            <span data-i18n="exitGame">خروج</span>
+                        </button>
+                        <h4 id="active-game-name" class="font-bold text-white text-sm sm:text-base">دفاع شهاب‌سنگ</h4>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs sm:text-sm font-bold">
+                        <span class="text-amber-400">امتیاز: <span id="game-score">0</span></span>
+                        <span class="text-rose-400">جان: <span id="game-lives">❤️❤️❤️</span></span>
+                    </div>
+                </div>
+
+                <!-- Game Canvas Area -->
+                <div id="game-canvas-container" class="relative w-full h-[360px] sm:h-[420px] bg-[#090d16]">
+                    <canvas id="game-canvas"></canvas>
+
+                    <!-- Game Over / Win Overlay -->
+                    <div id="game-overlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+                        <div id="game-over-emoji" class="text-5xl mb-3">💥</div>
+                        <h3 id="game-over-title" class="text-2xl font-black text-white mb-1">بازی تمام شد!</h3>
+                        <p id="game-over-stats" class="text-slate-300 text-sm mb-5">امتیاز نهایی شما: 0</p>
+                        <div class="flex gap-3">
+                            <button onclick="restartActiveGame()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm transition">
+                                بازی مجدد
+                            </button>
+                            <button onclick="exitGame()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm transition">
+                                بازگشت به منو
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Input Bar -->
+                <div class="bg-slate-950 p-3 sm:p-4 border-t border-slate-800 flex flex-col sm:flex-row items-center gap-3">
+                    <input type="text" id="game-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                        placeholder="کلمه هدف را اینجا تایپ کنید..."
+                        class="w-full px-4 py-3 rounded-xl bg-slate-900 border-2 border-sky-500/50 focus:border-sky-400 text-white text-center text-lg font-bold outline-none">
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL: LESSON COMPLETE SUMMARY ==================== -->
+    <div id="result-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-darkcard max-w-md w-full rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-2xl text-center space-y-5 animate-fade-in">
+            <!-- Stars Display -->
+            <div id="modal-stars" class="flex items-center justify-center gap-2 text-4xl">
+                <span>⭐</span><span>⭐</span><span>⭐</span>
+            </div>
+
+            <div>
+                <h3 id="modal-title" class="text-2xl font-black text-slate-800 dark:text-white">عالی بود! درس تکمیل شد</h3>
+                <p id="modal-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">عملکرد شما در این مرحله ثبت شد</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-3 gap-2.5 bg-slate-100 dark:bg-slate-800/80 p-3.5 rounded-2xl">
+                <div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">سرعت (WPM)</div>
+                    <div id="modal-wpm" class="text-xl font-black text-sky-400">35</div>
+                </div>
+                <div class="border-x border-slate-300 dark:border-slate-700">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">دقت</div>
+                    <div id="modal-acc" class="text-xl font-black text-emerald-400">98%</div>
+                </div>
+                <div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">خطاها</div>
+                    <div id="modal-err" class="text-xl font-black text-rose-400">1</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                <button onclick="closeResultModal(); restartCurrentLesson();" class="flex-1 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold text-sm transition">
+                    تکرار تمرین
+                </button>
+                <button onclick="nextLesson()" id="modal-next-btn" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-600 hover:to-cyan-600 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition">
+                    مرحله بعدی
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CUSTOM TEXT INPUT ==================== -->
+    <div id="custom-text-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-darkcard max-w-lg w-full rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold">تمرین با متن دلخواه شما</h3>
+                <button onclick="closeCustomTextModal()" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">هر متن فارسی یا انگلیسی که دوست دارید را وارد کنید تا بلافاصله تمرین تایپ آن شروع شود:</p>
+            <textarea id="custom-textarea" rows="4" class="w-full p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-sky-500 outline-none text-sm leading-relaxed" placeholder="متن خود را اینجا بنویسید یا جای‌گذاری کنید..."></textarea>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeCustomTextModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-semibold">انصراف</button>
+                <button onclick="startCustomTextLesson()" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold">شروع تمرین</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. CURRICULUM DATA (REAL WORDS & PROGRESSIVE LESSONS FOR FA & EN)
+           ========================================================================== */
+        const CURRICULUM = {
+            fa: [
+                {
+                    id: 'fa-1', num: 1, type: 'lesson', icon: '📖',
+                    title: 'درس ۱: چهار حرف پایه (ب - ی - ت - ن)',
+                    keysLabel: 'ب ی ت ن',
+                    desc: 'شروع با انگشتان اشاره و میانی ردیف وسط و ساخت اولین کلمات واقعی',
+                    text: 'تب تن نبی بین بیت نیت تین بنت تبین بتین نبیت تنین بینین تبیت نبت'
+                },
+                {
+                    id: 'fa-2', num: 2, type: 'lesson', icon: '📖',
+                    title: 'درس ۲: افزودن (س - م)',
+                    keysLabel: 'س م + قبلی',
+                    desc: 'ترکیب س و م با حروف قبلی برای ساخت کلمات روان و کاربردی',
+                    text: 'سم مست سمن نسیم بیست تسمه متین بیسیم سیستم سنت سمیت منبت تمیم سیمین'
+                },
+                {
+                    id: 'fa-3', num: 3, type: 'lesson', icon: '📖',
+                    title: 'درس ۳: افزودن (ش - ک)',
+                    keysLabel: 'ش ک + قبلی',
+                    desc: 'تمرین هشت حرف اول ردیف وسط با کلمات کاملاً واقعی (مشابه تایپو)',
+                    text: 'کیش کیست شیک تیک نیک بیک بیسیم نسیم مشکین تشک تشکیک شکیب سبب مسبب تسنیم تسکین مسکن بیش بنشین کشتی سیستم شیب شیمی شن کش مکش کشمش تکنیک ممکن'
+                },
+                {
+                    id: 'fa-4', num: 4, type: 'review', icon: '⏱️',
+                    title: 'مرور و سرعت: هشت حرف اول',
+                    keysLabel: 'ب ی ت ن س م ش ک',
+                    desc: 'چالش سرعت و دقت روی هشت حرف کلیدی ردیف وسط',
+                    text: 'نسیم مشکین تسکین شکیب سیستم تکنیک کشمش بیسیم کشتی شیمی مسکن تشکیک نیک شیک کیست ممکن بنشین سنت بیست متین'
+                },
+                {
+                    id: 'fa-5', num: 5, type: 'lesson', icon: '📖',
+                    title: 'درس ۴: افزودن الف و لام (ا - ل)',
+                    keysLabel: 'ا ل + ردیف وسط',
+                    desc: 'با اضافه شدن الف و لام، دایره کلمات فارسی به شدت گسترده می‌شود',
+                    text: 'سلام سال مال بال شمال کمال جمال سالن لباس کلاس کتاب تابستان آسمان ایستگاه ماشین لیوان بلبل ملت نسل سالک مالک'
+                },
+                {
+                    id: 'fa-6', num: 6, type: 'lesson', icon: '📖',
+                    title: 'درس ۵: تکمیل ردیف وسط (گ - ه)',
+                    keysLabel: 'گ هـ + ردیف وسط',
+                    desc: 'تسلط کامل بر کل کلیدهای ردیف میانی صفحه‌کلید فارسی',
+                    text: 'نگاه گاه ماه شاه سهام نهنگ آهنگ سنگین همگان گلستان مهتاب باشگاه دانشگاه گمشده نگهبان همسایه هنگامه'
+                },
+                {
+                    id: 'fa-7', num: 7, type: 'lesson', icon: '📖',
+                    title: 'درس ۶: ردیف بالا راست (ق - ف - غ - ع)',
+                    keysLabel: 'ق ف غ ع',
+                    desc: 'حرکت انگشتان اشاره و میانی به ردیف بالایی با کلمات واقعی',
+                    text: 'قلم قفل سقف فیلم سفیر مفید باغ مغز شغل علم معلم ساعت عسل افق قفس عاشق فعال اتفاق عاقل'
+                },
+                {
+                    id: 'fa-8', num: 8, type: 'lesson', icon: '📖',
+                    title: 'درس ۷: ردیف بالا چپ (ض - ص - ث - خ - ح - ج - چ)',
+                    keysLabel: 'ض ص ث خ ح ج چ',
+                    desc: 'تکمیل حروف ردیف بالا با واژه‌های روزمره فارسی',
+                    text: 'صبح صحنه قصد ثروت ثانیه خانه سخت درخت صبحانه حساب ساحل جنگل جهان چشم چای کوچک پنجره خوشحال'
+                },
+                {
+                    id: 'fa-9', num: 9, type: 'review', icon: '⏱️',
+                    title: 'مرور ترکیبی: ردیف وسط و بالا',
+                    keysLabel: 'ردیف وسط + بالا',
+                    desc: 'تمرین جملات کوتاه با ترکیب تمام حروف آموخته شده',
+                    text: 'صبحانه سالم در باغ سرسبز بسیار دلنشین است. معلم کلاس با حوصله مطالب علمی را بیان میکند.'
+                },
+                {
+                    id: 'fa-10', num: 10, type: 'lesson', icon: '📖',
+                    title: 'درس ۸: ردیف پایین راست (ز - ر - ذ - د)',
+                    keysLabel: 'ز ر ذ د',
+                    desc: 'حرکت انگشتان به ردیف پایین برای حروف پرکاربرد د و ر',
+                    text: 'دریا درخت دست دوست روز زمین زیبا زندگی دانش مدرسه مدیر برادر مادر فرزند ارزش سرزمین'
+                },
+                {
+                    id: 'fa-11', num: 11, type: 'lesson', icon: '📖',
+                    title: 'درس ۹: ردیف پایین چپ (ظ - ط - پ - و)',
+                    keysLabel: 'ظ ط پ و',
+                    desc: 'تکمیل تمام حروف الفبای فارسی در صفحه‌کلید استاندارد',
+                    text: 'پرواز وطن ورزش پاییز طوطی طلوع نظر انتظار پول پنجره روشن نور خورشید تصویر طراوت'
+                },
+                {
+                    id: 'fa-12', num: 12, type: 'lesson', icon: '📖',
+                    title: 'درس ۱۰: همزه، آ با کلاه و نیم‌فاصله',
+                    keysLabel: 'آ ء ئ ویرگول',
+                    desc: 'تمرین حروف ترکیبی و علائم نگارشی برای تایپ حرفه‌ای متون فارسی',
+                    text: 'آسمان آبی، آبشار آرام، آفتاب تابان، آرزوی موفقیت، آینده روشن، مسئولیت، رئیس، مساله مهم، ایران زیبا.'
+                },
+                {
+                    id: 'fa-13', num: 13, type: 'review', icon: '🏆',
+                    title: 'آزمون جامع ۱: ضرب‌المثل‌های فارسی',
+                    keysLabel: 'تمام حروف',
+                    desc: 'تایپ روان و بدون نگاه کردن به کیبورد روی جملات حکیمانه',
+                    text: 'نابرده رنج گنج میسر نمیشود مزد آن گرفت جان برادر که کار کرد. کار نیکو کردن از پر کردن است.'
+                },
+                {
+                    id: 'fa-14', num: 14, type: 'review', icon: '🏆',
+                    title: 'آزمون جامع ۲: متن ادبی و فرهنگی',
+                    keysLabel: 'تمام حروف',
+                    desc: 'پاراگراف استاندارد برای سنجش سرعت واقعی شما در تایپ فارسی',
+                    text: 'تایپ ده انگشتی مهارتی است که سرعت و دقت شما را در کار با رایانه چندین برابر میکند و از خستگی چشم و گردن جلوگیری مینماید.'
+                },
+                {
+                    id: 'fa-15', num: 15, type: 'lesson', icon: '🔢',
+                    title: 'درس ۱۱: ردیف اعداد و علائم',
+                    keysLabel: '۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ ۰',
+                    desc: 'تمرین تایپ سریع اعداد در کنار کلمات فارسی',
+                    text: 'سال 1404 خورشیدی، ساعت 10 صبح، پلاک 25، کد پستی 19837، شماره 365 روز سال و 24 ساعت شبانه روز.'
+                },
+                {
+                    id: 'fa-16', num: 16, type: 'review', icon: '👑',
+                    title: 'چالش نهایی استادی تایپ فارسی',
+                    keysLabel: 'فینال',
+                    desc: 'اگر این متن را با دقت بالای 96 درصد تایپ کنید استاد تایپ فارسی هستید!',
+                    text: 'موفقیت در هر مهارتی نیازمند تمرین مستمر، صبر و تمرکز است. با روزی پانزده دقیقه تمرین اصولی، انگشتان شما به صورت خودکار جای تمام کلیدها را پیدا خواهند کرد.'
+                }
+            ],
+            en: [
+                {
+                    id: 'en-1', num: 1, type: 'lesson', icon: '📖',
+                    title: 'Lesson 1: Index Fingers (F - J - D - K)',
+                    keysLabel: 'F J D K',
+                    desc: 'Master the home row anchor keys with real short words',
+                    text: 'dad fad add kid did fed jade fade fake deck feed deed'
+                },
+                {
+                    id: 'en-2', num: 2, type: 'lesson', icon: '📖',
+                    title: 'Lesson 2: Adding (S - L - A - ;)',
+                    keysLabel: 'S L A ; + Home',
+                    desc: 'Full home row outer fingers forming natural English words',
+                    text: 'sad lad ask fall salad flask glass all ask dad fall alfalfa'
+                },
+                {
+                    id: 'en-3', num: 3, type: 'lesson', icon: '📖',
+                    title: 'Lesson 3: Center Home Row (G - H)',
+                    keysLabel: 'G H + Home Row',
+                    desc: 'Complete the entire English home row with real vocabulary',
+                    text: 'had has half hall flag glad dash flash shall glass slag hash'
+                },
+                {
+                    id: 'en-4', num: 4, type: 'review', icon: '⏱️',
+                    title: 'Speed Review: Full Home Row',
+                    keysLabel: 'A S D F G H J K L',
+                    desc: 'Build muscle memory and speed across all home row words',
+                    text: 'glad dad had a half glass of cold salad dressing; flash flags shall fall'
+                },
+                {
+                    id: 'en-5', num: 5, type: 'lesson', icon: '📖',
+                    title: 'Lesson 4: Top Row Inner (E - I - R - U)',
+                    keysLabel: 'E I R U',
+                    desc: 'Reach up with index and middle fingers to unlock hundreds of words',
+                    text: 'fire ride side sure user free tree life like rule file ideal'
+                },
+                {
+                    id: 'en-6', num: 6, type: 'lesson', icon: '📖',
+                    title: 'Lesson 5: Top Row Outer (W - O - Q - P - T - Y)',
+                    keysLabel: 'Q W E R T Y U I O P',
+                    desc: 'Full top row mastery with smooth real English phrases',
+                    text: 'work power write quiet poetry type quality water story airport'
+                },
+                {
+                    id: 'en-7', num: 7, type: 'review', icon: '⏱️',
+                    title: 'Review: Home + Top Rows',
+                    keysLabel: 'Home + Top',
+                    desc: 'Fluid sentences combining home and top keyboard rows',
+                    text: 'we write great stories with pure quality and fast typing power today'
+                },
+                {
+                    id: 'en-8', num: 8, type: 'lesson', icon: '📖',
+                    title: 'Lesson 6: Bottom Row Inner (C - M - V - N)',
+                    keysLabel: 'C M V N',
+                    desc: 'Reach down accurately with index and middle fingers',
+                    text: 'name mind come move voice music cinema common modern invention'
+                },
+                {
+                    id: 'en-9', num: 9, type: 'lesson', icon: '📖',
+                    title: 'Lesson 7: Bottom Row Outer (Z - X - B - , - .)',
+                    keysLabel: 'Z X C V B N M',
+                    desc: 'Complete all 26 letters of the English alphabet',
+                    text: 'zero zone box next brave climb amazing flexible keyboard practice.'
+                },
+                {
+                    id: 'en-10', num: 10, type: 'lesson', icon: '📖',
+                    title: 'Lesson 8: Capital Letters & Shift Key',
+                    keysLabel: 'Shift + A-Z',
+                    desc: 'Use opposite-hand Shift keys for proper capitalization',
+                    text: 'London, Paris, Tokyo, New York. Alice and Bob learn Touch Typing every Monday.'
+                },
+                {
+                    id: 'en-11', num: 11, type: 'review', icon: '🏆',
+                    title: 'Mastery Test 1: Famous Quotes',
+                    keysLabel: 'All Letters',
+                    desc: 'Classic English pangrams and motivational sentences',
+                    text: 'The quick brown fox jumps over the lazy dog. Practice makes permanent progress.'
+                },
+                {
+                    id: 'en-12', num: 12, type: 'review', icon: '🏆',
+                    title: 'Mastery Test 2: Tech & Coding Flow',
+                    keysLabel: 'Punctuation',
+                    desc: 'Real-world technology paragraph to boost your WPM',
+                    text: 'Touch typing allows developers and writers to focus purely on ideas rather than searching for keys.'
+                },
+                {
+                    id: 'en-13', num: 13, type: 'lesson', icon: '🔢',
+                    title: 'Lesson 9: Numbers & Symbols Row',
+                    keysLabel: '1 2 3 4 5 6 7 8 9 0',
+                    desc: 'Type dates, times, and numbers without looking down',
+                    text: 'In 2026, over 85% of remote jobs require 60 WPM speed and 98% accuracy.'
+                },
+                {
+                    id: 'en-14', num: 14, type: 'review', icon: '👑',
+                    title: 'Grand Finale: English Pro Challenge',
+                    keysLabel: 'Final Exam',
+                    desc: 'Complete this full paragraph with high accuracy to earn 3 gold stars!',
+                    text: 'Consistency is the secret behind every great skill. Fifteen minutes of focused daily practice will transform your typing speed forever.'
+                }
+            ]
+        };
+
+        /* ==========================================================================
+           2. KEYBOARD LAYOUTS & FINGER MAPPING (ISIRI 9147 PERSIAN & QWERTY)
+           ========================================================================== */
+        // Finger codes: L5(Pinky), L4(Ring), L3(Middle), L2(Index), L1(Thumb), R1(Thumb), R2(Index), R3(Middle), R4(Ring), R5(Pinky)
+        const KEYBOARD_ROWS = [
+            // Row 0: Numbers
+            [
+                { code: 'Backquote', en: '`', fa: '÷', finger: 'L5' },
+                { code: 'Digit1', en: '1', fa: '۱', finger: 'L5' },
+                { code: 'Digit2', en: '2', fa: '۲', finger: 'L4' },
+                { code: 'Digit3', en: '3', fa: '۳', finger: 'L3' },
+                { code: 'Digit4', en: '4', fa: '۴', finger: 'L2' },
+                { code: 'Digit5', en: '5', fa: '۵', finger: 'L2' },
+                { code: 'Digit6', en: '6', fa: '۶', finger: 'R2' },
+                { code: 'Digit7', en: '7', fa: '۷', finger: 'R2' },
+                { code: 'Digit8', en: '8', fa: '۸', finger: 'R3' },
+                { code: 'Digit9', en: '9', fa: '۹', finger: 'R4' },
+                { code: 'Digit0', en: '0', fa: '۰', finger: 'R5' },
+                { code: 'Minus', en: '-', fa: '-', finger: 'R5' },
+                { code: 'Equal', en: '=', fa: '=', finger: 'R5' },
+                { code: 'Backspace', en: '⌫', fa: '⌫', finger: 'R5', width: 'w-14 sm:w-16' }
+            ],
+            // Row 1: Top Row
+            [
+                { code: 'Tab', en: 'Tab', fa: 'Tab', finger: 'L5', width: 'w-12 sm:w-14' },
+                { code: 'KeyQ', en: 'q', fa: 'ض', finger: 'L5' },
+                { code: 'KeyW', en: 'w', fa: 'ص', finger: 'L4' },
+                { code: 'KeyE', en: 'e', fa: 'ث', finger: 'L3' },
+                { code: 'KeyR', en: 'r', fa: 'ق', finger: 'L2' },
+                { code: 'KeyT', en: 't', fa: 'ف', finger: 'L2' },
+                { code: 'KeyY', en: 'y', fa: 'غ', finger: 'R2' },
+                { code: 'KeyU', en: 'u', fa: 'ع', finger: 'R2' },
+                { code: 'KeyI', en: 'i', fa: 'ه', finger: 'R3' },
+                { code: 'KeyO', en: 'o', fa: 'خ', finger: 'R4' },
+                { code: 'KeyP', en: 'p', fa: 'ح', finger: 'R5' },
+                { code: 'BracketLeft', en: '[', fa: 'ج', finger: 'R5' },
+                { code: 'BracketRight', en: ']', fa: 'چ', finger: 'R5' },
+                { code: 'Backslash', en: '\\', fa: 'پ', finger: 'R5', width: 'w-11 sm:w-12' }
+            ],
+            // Row 2: Home Row
+            [
+                { code: 'CapsLock', en: 'Caps', fa: 'Caps', finger: 'L5', width: 'w-14 sm:w-16' },
+                { code: 'KeyA', en: 'a', fa: 'ش', finger: 'L5', home: true },
+                { code: 'KeyS', en: 's', fa: 'س', finger: 'L4', home: true },
+                { code: 'KeyD', en: 'd', fa: 'ی', finger: 'L3', home: true },
+                { code: 'KeyF', en: 'f', fa: 'ب', finger: 'L2', home: true, bump: true },
+                { code: 'KeyG', en: 'g', fa: 'ل', finger: 'L2' },
+                { code: 'KeyH', en: 'h', fa: 'ا', finger: 'R2' },
+                { code: 'KeyJ', en: 'j', fa: 'ت', finger: 'R2', home: true, bump: true },
+                { code: 'KeyK', en: 'k', fa: 'ن', finger: 'R3', home: true },
+                { code: 'KeyL', en: 'l', fa: 'م', finger: 'R4', home: true },
+                { code: 'Semicolon', en: ';', fa: 'ک', finger: 'R5', home: true },
+                { code: 'Quote', en: "'", fa: 'گ', finger: 'R5' },
+                { code: 'Enter', en: 'Enter', fa: 'Enter', finger: 'R5', width: 'w-14 sm:w-16' }
+            ],
+            // Row 3: Bottom Row
+            [
+                { code: 'ShiftLeft', en: 'Shift', fa: 'Shift', finger: 'L5', width: 'w-16 sm:w-20' },
+                { code: 'KeyZ', en: 'z', fa: 'ظ', finger: 'L5' },
+                { code: 'KeyX', en: 'x', fa: 'ط', finger: 'L4' },
+                { code: 'KeyC', en: 'c', fa: 'ز', finger: 'L3' },
+                { code: 'KeyV', en: 'v', fa: 'ر', finger: 'L2' },
+                { code: 'KeyB', en: 'b', fa: 'ذ', finger: 'L2' },
+                { code: 'KeyN', en: 'n', fa: 'د', finger: 'R2' },
+                { code: 'KeyM', en: 'm', fa: 'ئ', finger: 'R2' },
+                { code: 'Comma', en: ',', fa: 'و', finger: 'R3' },
+                { code: 'Period', en: '.', fa: '.', finger: 'R4' },
+                { code: 'Slash', en: '/', fa: '/', finger: 'R5' },
+                { code: 'ShiftRight', en: 'Shift', fa: 'Shift', finger: 'R5', width: 'w-16 sm:w-20' }
+            ],
+            // Row 4: Spacebar
+            [
+                { code: 'Space', en: 'Space', fa: 'فاصله (Space)', finger: 'R1', width: 'w-64 sm:w-80' }
+            ]
+        ];
+
+        const FINGER_NAMES = {
+            fa: {
+                L5: 'انگشت کوچک دست چپ',
+                L4: 'انگشت حلقه دست چپ',
+                L3: 'انگشت میانی دست چپ',
+                L2: 'انگشت اشاره دست چپ',
+                L1: 'شست دست چپ',
+                R1: 'انگشت شست (کلید فاصله)',
+                R2: 'انگشت اشاره دست راست',
+                R3: 'انگشت میانی دست راست',
+                R4: 'انگشت حلقه دست راست',
+                R5: 'انگشت کوچک دست راست'
+            },
+            en: {
+                L5: 'Left Pinky Finger',
+                L4: 'Left Ring Finger',
+                L3: 'Left Middle Finger',
+                L2: 'Left Index Finger',
+                L1: 'Left Thumb',
+                R1: 'Thumb (Spacebar)',
+                R2: 'Right Index Finger',
+                R3: 'Right Middle Finger',
+                R4: 'Right Ring Finger',
+                R5: 'Right Pinky Finger'
+            }
+        };
+
+        // Special character mappings for Persian & English shifted/alternate chars
+        const CHAR_TO_KEY_MAP = {
+            'آ': { code: 'KeyH', shift: true },
+            'أ': { code: 'KeyH', shift: true },
+            'إ': { code: 'KeyH', shift: true },
+            'ء': { code: 'KeyM', shift: true },
+            '،': { code: 'KeyT', shift: true },
+            '؟': { code: 'Slash', shift: true },
+            '«': { code: 'KeyK', shift: true },
+            '»': { code: 'KeyL', shift: true },
+            'ـ': { code: 'KeyJ', shift: true },
+            'ي': { code: 'KeyD', shift: false }, // Arabic Yeh fallback
+            'ك': { code: 'Semicolon', shift: false }, // Arabic Kaf fallback
+            '1': { code: 'Digit1', shift: false },
+            '2': { code: 'Digit2', shift: false },
+            '3': { code: 'Digit3', shift: false },
+            '4': { code: 'Digit4', shift: false },
+            '5': { code: 'Digit5', shift: false },
+            '6': { code: 'Digit6', shift: false },
+            '7': { code: 'Digit7', shift: false },
+            '8': { code: 'Digit8', shift: false },
+            '9': { code: 'Digit9', shift: false },
+            '0': { code: 'Digit0', shift: false },
+            '%': { code: 'Digit5', shift: true },
+            '!': { code: 'Digit1', shift: true },
+            '?': { code: 'Slash', shift: true },
+            '"': { code: 'Quote', shift: true },
+            ':': { code: 'Semicolon', shift: true }
+        };
+
+        /* ==========================================================================
+           3. APP STATE & SOUND ENGINE (WEB AUDIO API)
+           ========================================================================== */
+        let state = {
+            lang: 'fa', // 'fa' or 'en'
+            sound: true,
+            dark: true,
+            currentView: 'dashboard',
+            currentLesson: null,
+            targetText: '',
+            charIndex: 0,
+            errors: 0,
+            totalKeystrokes: 0,
+            startTime: null,
+            timerInterval: null,
+            isFinished: false,
+            progress: (()=>{try{return JSON.parse(localStorage.getItem('typeomaster_progress'))||{}}catch(e){return {}}})(),
+            highscores: (()=>{try{return JSON.parse(localStorage.getItem('typeomaster_highscores'))||{meteor:0,racer:0}}catch(e){return {meteor:0,racer:0}}})()
+        };
+
+        // Web Audio API Mechanical Keyboard Click & Error Beep
+        let audioCtx = null;
+        function playKeySound(isCorrect) {
+            if (!state.sound) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (isCorrect) {
+                    // Crisp mechanical switch thock
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.045);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else {
+                    // Subtle low error buzz
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.12);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.13);
+                }
+            } catch (e) {
+                // Ignore audio errors on restricted devices
+            }
+        }
+
+        function playSuccessFanfare() {
+            if (!state.sound) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    const start = audioCtx.currentTime + idx * 0.09;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.15, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+                    osc.start(start);
+                    osc.stop(start + 0.36);
+                });
+            } catch (e) {}
+        }
+
+        /* ==========================================================================
+           4. INITIALIZATION & UI LOCALIZATION
+           ========================================================================== */
+        const I18N = {
+            fa: {
+                appTitle: 'تایپو مستر',
+                appSubtitle: 'آموزش تایپ ده‌انگشتی با کلمات واقعی',
+                navLessons: 'درس‌ها',
+                navGames: 'بازی‌های آموزشی',
+                statStars: 'ستاره‌های کسب‌شده',
+                statAvgWpm: 'میانگین سرعت',
+                statCompleted: 'مراحل تکمیل‌شده',
+                statRank: 'سطح مهارت',
+                curriculumTitle: 'مسیر آموزش گام‌به‌گام فارسی (کلمات واقعی)',
+                curriculumDesc: 'برخلاف روش‌های سنتی، هر درس بلافاصله حروف جدید را با حروف قبلی ترکیب کرده و کلمات واقعی می‌سازد.',
+                customTextBtn: 'تمرین با متن دلخواه',
+                metricAccuracy: 'دقت',
+                metricSpeed: 'سرعت',
+                metricTime: 'زمان',
+                metricErrors: 'خطاها',
+                clickToFocus: 'برای ادامه تایپ اینجا کلیک کنید',
+                nextKeyLabel: 'کلید بعدی:',
+                leftHand: 'دست چپ',
+                rightHand: 'دست راست',
+                game1Title: 'دفاع در برابر شهاب‌سنگ‌ها (Word Meteor)',
+                game1Desc: 'شهاب‌سنگ‌های حامل کلمات واقعی به سمت پایگاه شما سقوط می‌کنند! با تایپ سریع هر کلمه، لیزر دفاعی را شلیک کرده و امتیاز بگیرید.',
+                game2Title: 'مسابقه سرعت توربو (Speed Racer)',
+                game2Desc: 'در یک مسابقه هیجان‌انگیز با حریفان هوشمند رقابت کنید! هر کلمه‌ای که بدون غلط تایپ کنید به خودروی شما شتاب نیترو می‌دهد.',
+                playBtn: 'شروع بازی',
+                exitGame: 'خروج'
+            },
+            en: {
+                appTitle: 'Typeo Master',
+                appSubtitle: '10-Finger Touch Typing with Real Words',
+                navLessons: 'Lessons',
+                navGames: 'Typing Games',
+                statStars: 'Stars Earned',
+                statAvgWpm: 'Average Speed',
+                statCompleted: 'Completed',
+                statRank: 'Skill Rank',
+                curriculumTitle: 'Progressive English Curriculum (Real Words)',
+                curriculumDesc: 'Every stage immediately combines newly learned keys with previous ones to form real English words.',
+                customTextBtn: 'Custom Text Practice',
+                metricAccuracy: 'Accuracy',
+                metricSpeed: 'Speed',
+                metricTime: 'Time',
+                metricErrors: 'Errors',
+                clickToFocus: 'Click here to resume typing',
+                nextKeyLabel: 'Next Key:',
+                leftHand: 'Left Hand',
+                rightHand: 'Right Hand',
+                game1Title: 'Word Meteor Defense',
+                game1Desc: 'Meteors carrying real words are falling toward your base! Type each word completely to fire your laser and build combos.',
+                game2Title: 'Turbo Speed Racer',
+                game2Desc: 'Race against AI rivals! Every word you type accurately boosts your turbo engine toward the finish line.',
+                playBtn: 'Play Game',
+                exitGame: 'Exit'
+            }
+        };
+
+        function applyTranslations() {
+            const isFa = state.lang === 'fa';
+            document.documentElement.lang = state.lang;
+            document.documentElement.dir = isFa ? 'rtl' : 'ltr';
+
+            document.getElementById('app-title').textContent = I18N[state.lang].appTitle;
+            document.getElementById('app-subtitle').textContent = I18N[state.lang].appSubtitle;
+            document.getElementById('lang-label').textContent = isFa ? 'فارسی / EN' : 'EN / فارسی';
+
+            const backIcon = document.getElementById('back-arrow-icon');
+            if (backIcon) {
+                backIcon.setAttribute('data-lucide', isFa ? 'arrow-right' : 'arrow-left');
+            }
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (I18N[state.lang][key]) {
+                    el.textContent = I18N[state.lang][key];
+                }
+            });
+
+            lucide.createIcons();
+            renderDashboard();
+            buildVirtualKeyboard();
+            if (state.currentView === 'practice' && state.currentLesson) {
+                updateNextKeyHighlight();
+            }
+        }
+
+        function toggleLanguage() {
+            state.lang = state.lang === 'fa' ? 'en' : 'fa';
+            if (state.currentView === 'practice') {
+                switchView('dashboard');
+            }
+            applyTranslations();
+        }
+
+        function toggleSound() {
+            state.sound = !state.sound;
+            const icon = document.getElementById('sound-icon');
+            icon.setAttribute('data-lucide', state.sound ? 'volume-2' : 'volume-x');
+            lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            state.dark = !state.dark;
+            document.documentElement.classList.toggle('dark', state.dark);
+            const icon = document.getElementById('theme-icon');
+            icon.setAttribute('data-lucide', state.dark ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        function switchView(viewName) {
+            state.currentView = viewName;
+            clearInterval(state.timerInterval);
+            if (viewName !== 'games') exitGame();
+
+            document.getElementById('view-dashboard').classList.toggle('hidden', viewName !== 'dashboard');
+            document.getElementById('view-practice').classList.toggle('hidden', viewName !== 'practice');
+            document.getElementById('view-games').classList.toggle('hidden', viewName !== 'games');
+
+            // Update Nav Tab styles
+            const dashBtn = document.getElementById('nav-dashboard');
+            const gameBtn = document.getElementById('nav-games');
+            if (viewName === 'games') {
+                gameBtn.classList.add('bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-sky-600', 'dark:text-sky-400');
+                dashBtn.classList.remove('bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-sky-600', 'dark:text-sky-400');
+            } else {
+                dashBtn.classList.add('bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-sky-600', 'dark:text-sky-400');
+                gameBtn.classList.remove('bg-white', 'dark:bg-slate-700', 'shadow-sm', 'text-sky-600', 'dark:text-sky-400');
+            }
+
+            if (viewName === 'dashboard') renderDashboard();
+            if (viewName === 'games') updateGameHighscoresUI();
+        }
+
+        /* ==========================================================================
+           5. DASHBOARD RENDERING & PROGRESS TRACKING
+           ========================================================================== */
+        function renderDashboard() {
+            const lessons = CURRICULUM[state.lang];
+            const grid = document.getElementById('lessons-grid');
+            grid.innerHTML = '';
+
+            let totalStars = 0;
+            let completedCount = 0;
+            let wpmSum = 0;
+            let wpmCount = 0;
+
+            lessons.forEach((lesson, idx) => {
+                const saved = state.progress[lesson.id];
+                const stars = saved ? saved.stars : 0;
+                if (stars > 0) {
+                    totalStars += stars;
+                    completedCount++;
+                }
+                if (saved && saved.wpm) {
+                    wpmSum += saved.wpm;
+                    wpmCount++;
+                }
+
+                const isReview = lesson.type === 'review';
+                const card = document.createElement('div');
+                card.onclick = () => startLesson(lesson);
+                card.className = `group cursor-pointer rounded-2xl p-4 border transition-all duration-200 flex flex-col justify-between gap-3 relative overflow-hidden
+                    ${stars > 0
+                        ? 'bg-white dark:bg-[#1c2128] border-emerald-500/40 hover:border-emerald-400'
+                        : 'bg-white dark:bg-darkcard border-slate-200 dark:border-slate-800 hover:border-sky-500/70 hover:-translate-y-0.5 shadow-sm'}`;
+
+                // Stars HTML
+                let starsHtml = '';
+                for (let s = 1; s <= 3; s++) {
+                    starsHtml += `<span class="${s <= stars ? 'text-amber-400 drop-shadow' : 'text-slate-300 dark:text-slate-700'} text-sm">★</span>`;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-md ${isReview ? 'bg-amber-500/15 text-amber-400' : 'bg-sky-500/15 text-sky-400'}">
+                            ${lesson.num}
+                        </span>
+                        <div class="flex items-center gap-0.5">${starsHtml}</div>
+                    </div>
+
+                    <div class="text-center my-1 space-y-1.5">
+                        <div class="text-3xl group-hover:scale-110 transition-transform">${lesson.icon}</div>
+                        <h3 class="font-bold text-xs sm:text-sm line-clamp-1">${lesson.title}</h3>
+                        <div class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 text-[11px] font-bold text-sky-500 dark:text-sky-300">
+                            ${lesson.keysLabel}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                        <span>${saved ? `${saved.wpm} WPM` : (state.lang === 'fa' ? 'شروع نشده' : 'Not started')}</span>
+                        <span class="text-sky-400 font-semibold group-hover:underline">${state.lang === 'fa' ? 'تمرین ←' : 'Start →'}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Update Top Stats
+            const maxStars = lessons.length * 3;
+            const avgWpm = wpmCount > 0 ? Math.round(wpmSum / wpmCount) : 0;
+            document.getElementById('dash-stars').textContent = `${totalStars} / ${maxStars}`;
+            document.getElementById('dash-wpm').textContent = avgWpm;
+            document.getElementById('dash-completed').textContent = `${completedCount} / ${lessons.length}`;
+
+            let rank = state.lang === 'fa' ? 'تازه‌کار 🌱' : 'Beginner 🌱';
+            if (avgWpm >= 55) rank = state.lang === 'fa' ? 'استاد تایپ 👑' : 'Typing Master 👑';
+            else if (avgWpm >= 35) rank = state.lang === 'fa' ? 'تایپیست حرفه‌ای 🚀' : 'Pro Typist 🚀';
+            else if (completedCount >= 3) rank = state.lang === 'fa' ? 'در حال پیشرفت ⚡' : 'Apprentice ⚡';
+            document.getElementById('dash-rank').textContent = rank;
+        }
+
+        /* ==========================================================================
+           6. TYPING ENGINE & VIRTUAL KEYBOARD
+           ========================================================================== */
+        function buildVirtualKeyboard() {
+            const kb = document.getElementById('virtual-keyboard');
+            kb.innerHTML = '';
+
+            KEYBOARD_ROWS.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'flex items-center justify-center gap-1 sm:gap-1.5';
+
+                row.forEach(keyObj => {
+                    const keyEl = document.createElement('div');
+                    keyEl.id = `key-${keyObj.code}`;
+                    const widthClass = keyObj.width || 'w-8 sm:w-11 md:w-12';
+                    const isHome = keyObj.home ? 'border-b-2 border-b-sky-500/60' : '';
+
+                    keyEl.className = `kb-key ${widthClass} h-9 sm:h-11 rounded-lg bg-slate-200 dark:bg-darkkey border border-slate-300 dark:border-slate-700/80 flex flex-col items-center justify-center relative text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 ${isHome}`;
+
+                    if (keyObj.code === 'Space') {
+                        keyEl.innerHTML = `<span class="text-[11px] opacity-75">${state.lang === 'fa' ? 'فاصله (Space)' : 'Space'}</span>`;
+                    } else if (keyObj.en.length === 1) {
+                        const primary = state.lang === 'fa' ? keyObj.fa : keyObj.en.toUpperCase();
+                        const secondary = state.lang === 'fa' ? keyObj.en.toUpperCase() : keyObj.fa;
+                        keyEl.innerHTML = `
+                            <span class="leading-none">${primary}</span>
+                            <span class="text-[9px] text-slate-400 dark:text-slate-500 absolute top-0.5 right-1">${secondary}</span>
+                            ${keyObj.bump ? '<span class="w-2.5 h-0.5 bg-sky-400 rounded-full absolute bottom-1"></span>' : ''}
+                        `;
+                    } else {
+                        keyEl.innerHTML = `<span class="text-[10px] sm:text-xs opacity-75">${keyObj.en}</span>`;
+                    }
+
+                    rowDiv.appendChild(keyEl);
+                });
+
+                kb.appendChild(rowDiv);
+            });
+        }
+
+        function startLesson(lesson) {
+            state.currentLesson = lesson;
+            state.targetText = lesson.text.trim();
+            state.charIndex = 0;
+            state.errors = 0;
+            state.totalKeystrokes = 0;
+            state.startTime = null;
+            state.isFinished = false;
+            clearInterval(state.timerInterval);
+
+            switchView('practice');
+
+            document.getElementById('practice-badge').textContent = state.lang === 'fa' ? `مرحله ${lesson.num}` : `Stage ${lesson.num}`;
+            document.getElementById('practice-title').textContent = lesson.title;
+            document.getElementById('practice-subtitle').textContent = lesson.desc;
+
+            // Reset UI metrics
+            document.getElementById('live-accuracy').textContent = '100%';
+            document.getElementById('live-wpm').textContent = '0';
+            document.getElementById('live-timer').textContent = '00:00';
+            document.getElementById('live-errors').textContent = '0';
+            document.getElementById('lesson-progress-bar').style.width = '0%';
+
+            renderTypingText();
+            updateNextKeyHighlight();
+            focusHiddenInput();
+        }
+
+        function restartCurrentLesson() {
+            if (state.currentLesson) {
+                startLesson(state.currentLesson);
+            }
+        }
+
+        function renderTypingText() {
+            const container = document.getElementById('typing-text-container');
+            container.dir = state.lang === 'fa' ? 'rtl' : 'ltr';
+            container.className = `text-xl sm:text-2xl md:text-[26px] leading-[2.1] sm:leading-[2.2] font-medium select-none break-words ${state.lang === 'en' ? 'mono-en' : ''}`;
+
+            container.innerHTML = '';
+            for (let i = 0; i < state.targetText.length; i++) {
+                const ch = state.targetText[i];
+                const span = document.createElement('span');
+                span.id = `char-${i}`;
+                span.className = 'char-box' + (i === 0 ? ' char-current' : '');
+                if (ch === ' ') {
+                    span.innerHTML = '&nbsp;';
+                    span.classList.add('px-1.5');
+                } else {
+                    span.textContent = ch;
+                }
+                container.appendChild(span);
+            }
+        }
+
+        function findKeyInfoForChar(char) {
+            if (char === ' ') {
+                return { code: 'Space', finger: 'R1', shift: false, label: 'Space' };
+            }
+            if (CHAR_TO_KEY_MAP[char]) {
+                const mapped = CHAR_TO_KEY_MAP[char];
+                let finger = 'R2';
+                KEYBOARD_ROWS.forEach(r => r.forEach(k => {
+                    if (k.code === mapped.code) finger = k.finger;
+                }));
+                return { code: mapped.code, finger, shift: mapped.shift, label: char };
+            }
+
+            const lower = char.toLowerCase();
+            const isUpperEn = state.lang === 'en' && char !== lower && /[A-Z]/.test(char);
+
+            for (const row of KEYBOARD_ROWS) {
+                for (const k of row) {
+                    if (state.lang === 'fa' && k.fa === char) {
+                        return { code: k.code, finger: k.finger, shift: false, label: char };
+                    }
+                    if (state.lang === 'en' && k.en === lower) {
+                        return { code: k.code, finger: k.finger, shift: isUpperEn, label: char };
+                    }
+                }
+            }
+            return { code: null, finger: 'R2', shift: false, label: char };
+        }
+
+        function updateNextKeyHighlight() {
+            // Clear previous highlights
+            document.querySelectorAll('.kb-key-active').forEach(el => el.classList.remove('kb-key-active'));
+            document.querySelectorAll('.finger-pill-active').forEach(el => el.classList.remove('finger-pill-active'));
+
+            if (state.charIndex >= state.targetText.length) return;
+
+            const nextChar = state.targetText[state.charIndex];
+            const info = findKeyInfoForChar(nextChar);
+
+            // Highlight target key
+            if (info.code) {
+                const keyEl = document.getElementById(`key-${info.code}`);
+                if (keyEl) keyEl.classList.add('kb-key-active');
+            }
+
+            // Highlight Shift key if needed
+            if (info.shift) {
+                const shiftCode = info.finger.startsWith('L') ? 'ShiftRight' : 'ShiftLeft';
+                const shiftEl = document.getElementById(`key-${shiftCode}`);
+                if (shiftEl) shiftEl.classList.add('kb-key-active');
+            }
+
+            // Highlight Finger pill
+            const fingerEl = document.getElementById(`finger-${info.finger}`);
+            if (fingerEl) fingerEl.classList.add('finger-pill-active');
+
+            // Update instruction text
+            document.getElementById('next-key-badge').textContent = nextChar === ' ' ? 'Space (فاصله)' : nextChar;
+            const shiftNote = info.shift ? (state.lang === 'fa' ? ' + کلید Shift' : ' + Shift') : '';
+            document.getElementById('finger-instruction-text').textContent = FINGER_NAMES[state.lang][info.finger] + shiftNote;
+        }
+
+        function flashKeyFeedback(code, isOk) {
+            if (!code) return;
+            const el = document.getElementById(`key-${code}`);
+            if (!el) return;
+            const cls = isOk ? 'kb-key-pressed-ok' : 'kb-key-pressed-err';
+            el.classList.add(cls);
+            setTimeout(() => el.classList.remove(cls), 160);
+        }
+
+        function handleCharacterTyped(typedChar) {
+            if (state.currentView !== 'practice' || state.isFinished || !state.currentLesson) return;
+
+            // Start timer on first keystroke
+            if (!state.startTime) {
+                state.startTime = Date.now();
+                state.timerInterval = setInterval(updateLiveMetrics, 500);
+            }
+
+            const expectedChar = state.targetText[state.charIndex];
+            state.totalKeystrokes++;
+
+            // Normalize Arabic/Persian Yeh & Kaf so mobile keyboards don't unfairly penalize users
+            const normalizeFa = c => c.replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+            const isMatch = state.lang === 'fa'
+                ? normalizeFa(typedChar) === normalizeFa(expectedChar)
+                : typedChar === expectedChar;
+
+            const currentSpan = document.getElementById(`char-${state.charIndex}`);
+            const keyInfo = findKeyInfoForChar(expectedChar);
+
+            if (isMatch) {
+                playKeySound(true);
+                flashKeyFeedback(keyInfo.code, true);
+
+                if (currentSpan) {
+                    currentSpan.classList.remove('char-current', 'char-wrong');
+                    currentSpan.classList.add('char-correct');
+                }
+
+                state.charIndex++;
+
+                // Progress bar
+                const pct = Math.round((state.charIndex / state.targetText.length) * 100);
+                document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+
+                if (state.charIndex >= state.targetText.length) {
+                    finishLesson();
+                } else {
+                    const nextSpan = document.getElementById(`char-${state.charIndex}`);
+                    if (nextSpan) nextSpan.classList.add('char-current');
+                    updateNextKeyHighlight();
+                }
+            } else {
+                playKeySound(false);
+                state.errors++;
+                const typedInfo = findKeyInfoForChar(typedChar);
+                flashKeyFeedback(typedInfo.code || keyInfo.code, false);
+
+                if (currentSpan) {
+                    currentSpan.classList.add('char-wrong');
+                }
+            }
+
+            updateLiveMetrics();
+        }
+
+        function updateLiveMetrics() {
+            if (!state.startTime) return;
+            const elapsedSec = Math.max(1, Math.floor((Date.now() - state.startTime) / 1000));
+            const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+            const secs = String(elapsedSec % 60).padStart(2, '0');
+            document.getElementById('live-timer').textContent = `${mins}:${secs}`;
+
+            // Standard WPM: (characters / 5) / minutes
+            const elapsedMin = (Date.now() - state.startTime) / 60000;
+            const wpm = elapsedMin > 0 ? Math.round((state.charIndex / 5) / elapsedMin) : 0;
+            document.getElementById('live-wpm').textContent = Math.min(250, wpm);
+
+            const acc = state.totalKeystrokes > 0
+                ? Math.max(0, Math.round(((state.totalKeystrokes - state.errors) / state.totalKeystrokes) * 100))
+                : 100;
+            document.getElementById('live-accuracy').textContent = `${acc}%`;
+            document.getElementById('live-errors').textContent = state.errors;
+        }
+
+        function finishLesson() {
+            state.isFinished = true;
+            clearInterval(state.timerInterval);
+            updateLiveMetrics();
+            playSuccessFanfare();
+
+            const wpm = parseInt(document.getElementById('live-wpm').textContent) || 15;
+            const acc = parseInt(document.getElementById('live-accuracy').textContent) || 100;
+
+            // Calculate Stars (1 to 3)
+            let stars = 1;
+            if (acc >= 96 && wpm >= 22) stars = 3;
+            else if (acc >= 90 && wpm >= 12) stars = 2;
+
+            // Save progress if not custom lesson
+            if (state.currentLesson && state.currentLesson.id !== 'custom') {
+                const prev = state.progress[state.currentLesson.id];
+                state.progress[state.currentLesson.id] = {
+                    stars: Math.max(stars, prev ? prev.stars : 0),
+                    wpm: Math.max(wpm, prev ? prev.wpm : 0),
+                    acc: Math.max(acc, prev ? prev.acc : 0)
+                };
+                localStorage.setItem('typeomaster_progress', JSON.stringify(state.progress));
+            }
+
+            // Populate Result Modal
+            let starsVisual = '';
+            for (let i = 1; i <= 3; i++) {
+                starsVisual += `<span class="${i <= stars ? 'text-amber-400 scale-110' : 'text-slate-600 opacity-30'}">⭐</span>`;
+            }
+            document.getElementById('modal-stars').innerHTML = starsVisual;
+            document.getElementById('modal-wpm').textContent = wpm;
+            document.getElementById('modal-acc').textContent = `${acc}%`;
+            document.getElementById('modal-err').textContent = state.errors;
+            document.getElementById('modal-title').textContent = state.lang === 'fa' ? 'عالی بود! مرحله تکمیل شد' : 'Awesome! Stage Complete';
+
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function closeResultModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+        }
+
+        function nextLesson() {
+            closeResultModal();
+            const list = CURRICULUM[state.lang];
+            const idx = list.findIndex(l => l.id === state.currentLesson.id);
+            if (idx >= 0 && idx + 1 < list.length) {
+                startLesson(list[idx + 1]);
+            } else {
+                switchView('dashboard');
+            }
+        }
+
+        /* ==========================================================================
+           7. INPUT LISTENERS (DESKTOP PHYSICAL KEYBOARD + MOBILE INPUT)
+           ========================================================================== */
+        const hiddenInput = document.getElementById('hidden-typing-input');
+
+        function focusHiddenInput() {
+            hiddenInput.focus();
+            document.getElementById('focus-overlay').classList.add('hidden');
+        }
+
+        hiddenInput.addEventListener('blur', () => {
+            if (state.currentView === 'practice' && !state.isFinished) {
+                document.getElementById('focus-overlay').classList.remove('hidden');
+            }
+        });
+
+        // Handle mobile/IME input via input event
+        hiddenInput.addEventListener('input', (e) => {
+            const val = hiddenInput.value;
+            if (val.length > 0) {
+                const lastChar = val[val.length - 1];
+                handleCharacterTyped(lastChar);
+                hiddenInput.value = '';
+            }
+        });
+
+        // Desktop keydown fallback for Space/Enter or unfocused typing
+        window.addEventListener('keydown', (e) => {
+            if (state.currentView !== 'practice' || state.isFinished) return;
+            if (document.activeElement !== hiddenInput) {
+                focusHiddenInput();
+            }
+            if (e.code === 'Space') {
+                e.preventDefault();
+                handleCharacterTyped(' ');
+            }
+        });
+
+        function toggleKeyboardVisibility() {
+            document.getElementById('keyboard-wrapper').classList.toggle('hidden');
+        }
+
+        /* Custom Text Modal Handlers */
+        function openCustomTextModal() {
+            document.getElementById('custom-text-modal').classList.remove('hidden');
+            document.getElementById('custom-textarea').focus();
+        }
+        function closeCustomTextModal() {
+            document.getElementById('custom-text-modal').classList.add('hidden');
+        }
+        function startCustomTextLesson() {
+            const txt = document.getElementById('custom-textarea').value.trim();
+            if (!txt) return;
+            closeCustomTextModal();
+            startLesson({
+                id: 'custom',
+                num: '★',
+                type: 'lesson',
+                title: state.lang === 'fa' ? 'تمرین متن دلخواه' : 'Custom Text Practice',
+                desc: state.lang === 'fa' ? 'متن وارد شده توسط شما' : 'User custom text',
+                text: txt.replace(/\s+/g, ' ')
+            });
+        }
+
+        /* ==========================================================================
+           8. BUILT-IN TYPING ARCADE GAMES (METEOR DEFENSE & SPEED RACER)
+           ========================================================================== */
+        const GAME_WORDS = {
+            fa: ['سلام', 'کتاب', 'آسمان', 'درخت', 'دریا', 'خورشید', 'ستاره', 'باران', 'بهار', 'ایران', 'تایپ', 'سرعت', 'کشتی', 'نسیم', 'پرواز', 'مهتاب', 'لبخند', 'امید', 'دانش', 'مداد', 'پنجره', 'گلستان', 'شیرین', 'دوست', 'زندگی', 'پیروزی', 'شهاب', 'کهکشان'],
+            en: ['planet', 'rocket', 'silver', 'forest', 'ocean', 'thunder', 'typing', 'master', 'galaxy', 'dragon', 'future', 'energy', 'summer', 'winter', 'castle', 'knight', 'shield', 'laser', 'speed', 'turbo', 'coding', 'stream', 'bright', 'legend', 'victory']
+        };
+
+        let activeGame = {
+            type: null,
+            animId: null,
+            score: 0,
+            lives: 3,
+            isOver: false,
+            meteors: [],
+            lasers: [],
+            particles: [],
+            lastSpawn: 0,
+            // Racer state
+            playerProgress: 0,
+            ai1Progress: 0,
+            ai2Progress: 0,
+            currentWord: '',
+            gameStartTime: 0
+        };
+
+        function updateGameHighscoresUI() {
+            document.getElementById('meteor-highscore').textContent = state.highscores.meteor || 0;
+            document.getElementById('racer-highscore').textContent = state.highscores.racer || 0;
+        }
+
+        function startGame(type) {
+            activeGame.type = type;
+            activeGame.score = 0;
+            activeGame.lives = 3;
+            activeGame.isOver = false;
+            activeGame.meteors = [];
+            activeGame.lasers = [];
+            activeGame.particles = [];
+            activeGame.lastSpawn = 0;
+            activeGame.playerProgress = 0;
+            activeGame.ai1Progress = 0;
+            activeGame.ai2Progress = 0;
+            activeGame.gameStartTime = Date.now();
+
+            document.getElementById('games-menu').classList.add('hidden');
+            document.getElementById('active-game-stage').classList.remove('hidden');
+            document.getElementById('game-overlay').classList.add('hidden');
+
+            document.getElementById('active-game-name').textContent = type === 'meteor'
+                ? (state.lang === 'fa' ? '☄️ دفاع در برابر شهاب‌سنگ‌ها' : '☄️ Word Meteor Defense')
+                : (state.lang === 'fa' ? '🏎️ مسابقه سرعت توربو' : '🏎️ Turbo Speed Racer');
+
+            updateGameHud();
+
+            const gameInput = document.getElementById('game-input');
+            gameInput.value = '';
+            gameInput.dir = state.lang === 'fa' ? 'rtl' : 'ltr';
+            gameInput.placeholder = state.lang === 'fa' ? 'کلمه داخل تصویر را تایپ کنید...' : 'Type the target word here...';
+            gameInput.focus();
+
+            if (type === 'racer') {
+                pickNextRacerWord();
+            }
+
+            resizeGameCanvas();
+            cancelAnimationFrame(activeGame.animId);
+            activeGame.animId = requestAnimationFrame(gameLoop);
+        }
+
+        function restartActiveGame() {
+            if (activeGame.type) startGame(activeGame.type);
+        }
+
+        function exitGame() {
+            cancelAnimationFrame(activeGame.animId);
+            activeGame.type = null;
+            document.getElementById('active-game-stage').classList.add('hidden');
+            document.getElementById('games-menu').classList.remove('hidden');
+            updateGameHighscoresUI();
+        }
+
+        function resizeGameCanvas() {
+            const container = document.getElementById('game-canvas-container');
+            const canvas = document.getElementById('game-canvas');
+            if (!container || !canvas) return;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+        window.addEventListener('resize', resizeGameCanvas);
+
+        function updateGameHud() {
+            document.getElementById('game-score').textContent = activeGame.score;
+            document.getElementById('game-lives').textContent = activeGame.type === 'meteor'
+                ? '❤️'.repeat(Math.max(0, activeGame.lives))
+                : `${Math.round(activeGame.playerProgress)}%`;
+        }
+
+        function getRandomWord() {
+            const pool = GAME_WORDS[state.lang];
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function pickNextRacerWord() {
+            activeGame.currentWord = getRandomWord();
+        }
+
+        // Handle typing inside the arcade games
+        document.getElementById('game-input').addEventListener('input', (e) => {
+            if (activeGame.isOver || !activeGame.type) return;
+            const val = e.target.value.trim();
+            const normalizeFa = c => c.replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+            const cleanVal = state.lang === 'fa' ? normalizeFa(val) : val.toLowerCase();
+
+            if (activeGame.type === 'meteor') {
+                const hitIdx = activeGame.meteors.findIndex(m => {
+                    const target = state.lang === 'fa' ? normalizeFa(m.word) : m.word.toLowerCase();
+                    return target === cleanVal;
+                });
+
+                if (hitIdx !== -1) {
+                    const targetMeteor = activeGame.meteors[hitIdx];
+                    playKeySound(true);
+                    // Spawn Laser & Explosion
+                    const canvas = document.getElementById('game-canvas');
+                    activeGame.lasers.push({
+                        x1: canvas.width / 2,
+                        y1: canvas.height - 30,
+                        x2: targetMeteor.x,
+                        y2: targetMeteor.y,
+                        life: 12
+                    });
+                    for (let p = 0; p < 14; p++) {
+                        activeGame.particles.push({
+                            x: targetMeteor.x,
+                            y: targetMeteor.y,
+                            vx: (Math.random() - 0.5) * 6,
+                            vy: (Math.random() - 0.5) * 6,
+                            life: 25,
+                            color: '#38bdf8'
+                        });
+                    }
+                    activeGame.meteors.splice(hitIdx, 1);
+                    activeGame.score += 10;
+                    e.target.value = '';
+                    updateGameHud();
+                }
+            } else if (activeGame.type === 'racer') {
+                const target = state.lang === 'fa' ? normalizeFa(activeGame.currentWord) : activeGame.currentWord.toLowerCase();
+                if (cleanVal === target) {
+                    playKeySound(true);
+                    activeGame.playerProgress = Math.min(100, activeGame.playerProgress + 12.5);
+                    activeGame.score += 15;
+                    e.target.value = '';
+                    updateGameHud();
+
+                    if (activeGame.playerProgress >= 100) {
+                        const elapsedMin = Math.max(0.1, (Date.now() - activeGame.gameStartTime) / 60000);
+                        const finalWpm = Math.round(8 / elapsedMin);
+                        triggerGameOver(true, finalWpm);
+                    } else {
+                        pickNextRacerWord();
+                    }
+                }
+            }
+        });
+
+        function triggerGameOver(isWin, extraStat = 0) {
+            activeGame.isOver = true;
+            const overlay = document.getElementById('game-overlay');
+            overlay.classList.remove('hidden');
+
+            if (activeGame.type === 'meteor') {
+                if (activeGame.score > (state.highscores.meteor || 0)) {
+                    state.highscores.meteor = activeGame.score;
+                    localStorage.setItem('typeomaster_highscores', JSON.stringify(state.highscores));
+                }
+                document.getElementById('game-over-emoji').textContent = '💥';
+                document.getElementById('game-over-title').textContent = state.lang === 'fa' ? 'پایگاه مورد اصابت قرار گرفت!' : 'Base Hit! Game Over';
+                document.getElementById('game-over-stats').textContent = state.lang === 'fa'
+                    ? `امتیاز نهایی شما: ${activeGame.score} | رکورد: ${state.highscores.meteor}`
+                    : `Final Score: ${activeGame.score} | Best: ${state.highscores.meteor}`;
+            } else {
+                if (isWin && extraStat > (state.highscores.racer || 0)) {
+                    state.highscores.racer = extraStat;
+                    localStorage.setItem('typeomaster_highscores', JSON.stringify(state.highscores));
+                }
+                document.getElementById('game-over-emoji').textContent = isWin ? '🏆' : '🏁';
+                document.getElementById('game-over-title').textContent = isWin
+                    ? (state.lang === 'fa' ? 'تبریک! اول شدید!' : 'Victory! You Won!')
+                    : (state.lang === 'fa' ? 'رقبا زودتر به خط پایان رسیدند!' : 'Rivals Finished First!');
+                document.getElementById('game-over-stats').textContent = isWin
+                    ? (state.lang === 'fa' ? `سرعت شما در مسابقه: ${extraStat} WPM` : `Race Speed: ${extraStat} WPM`)
+                    : (state.lang === 'fa' ? 'دوباره تلاش کنید و سریع‌تر تایپ کنید!' : 'Try again and type faster!');
+            }
+        }
+
+        function gameLoop(timestamp) {
+            if (activeGame.isOver || !activeGame.type) return;
+            const canvas = document.getElementById('game-canvas');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;
+            const H = canvas.height;
+
+            ctx.clearRect(0, 0, W, H);
+
+            if (activeGame.type === 'meteor') {
+                // Starfield background
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(0, 0, W, H);
+
+                // Spawn meteors every ~2.2 seconds (gets slightly faster with score)
+                const spawnRate = Math.max(1100, 2300 - activeGame.score * 5);
+                if (timestamp - activeGame.lastSpawn > spawnRate) {
+                    activeGame.lastSpawn = timestamp;
+                    activeGame.meteors.push({
+                        word: getRandomWord(),
+                        x: 60 + Math.random() * (W - 120),
+                        y: -20,
+                        speed: 0.75 + Math.min(1.6, activeGame.score / 250)
+                    });
+                }
+
+                // Draw Defense Turret Base
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.arc(W / 2, H - 10, 28, Math.PI, 0);
+                ctx.fill();
+
+                // Update & Draw Meteors
+                for (let i = activeGame.meteors.length - 1; i >= 0; i--) {
+                    const m = activeGame.meteors[i];
+                    m.y += m.speed;
+
+                    // Meteor glow circle
+                    ctx.fillStyle = '#f97316';
+                    ctx.beginPath();
+                    ctx.arc(m.x, m.y, 14, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Word Pill Badge
+                    ctx.font = 'bold 18px Vazirmatn, Inter, sans-serif';
+                    const textW = ctx.measureText(m.word).width;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(m.x - textW / 2 - 10, m.y - 38, textW + 20, 26, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(m.word, m.x, m.y - 19);
+
+                    // Hit ground check
+                    if (m.y >= H - 20) {
+                        activeGame.meteors.splice(i, 1);
+                        activeGame.lives--;
+                        playKeySound(false);
+                        updateGameHud();
+                        if (activeGame.lives <= 0) {
+                            triggerGameOver(false);
+                            return;
+                        }
+                    }
+                }
+
+                // Draw Lasers
+                for (let i = activeGame.lasers.length - 1; i >= 0; i--) {
+                    const l = activeGame.lasers[i];
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(l.x1, l.y1);
+                    ctx.lineTo(l.x2, l.y2);
+                    ctx.stroke();
+                    l.life--;
+                    if (l.life <= 0) activeGame.lasers.splice(i, 1);
+                }
+
+                // Draw Particles
+                for (let i = activeGame.particles.length - 1; i >= 0; i--) {
+                    const p = activeGame.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life--;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, 4, 4);
+                    if (p.life <= 0) activeGame.particles.splice(i, 1);
+                }
+            } else if (activeGame.type === 'racer') {
+                // Draw Race Track
+                ctx.fillStyle = '#111827';
+                ctx.fillRect(0, 0, W, H);
+
+                // Target Word Banner at Top
+                ctx.fillStyle = 'rgba(14, 165, 233, 0.15)';
+                ctx.strokeStyle = '#0ea5e9';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(W / 2 - 130, 20, 260, 56, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = 'bold 26px Vazirmatn, Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(activeGame.currentWord, W / 2, 57);
+
+                // Move AI cars smoothly
+                activeGame.ai1Progress += 0.085;
+                activeGame.ai2Progress += 0.065;
+
+                if (activeGame.ai1Progress >= 100 || activeGame.ai2Progress >= 100) {
+                    triggerGameOver(false);
+                    return;
+                }
+
+                // Draw 3 Lanes
+                const lanes = [
+                    { label: state.lang === 'fa' ? 'شما (You)' : 'You', prog: activeGame.playerProgress, emoji: '🏎️', y: 140, color: '#38bdf8' },
+                    { label: 'AI Turbo', prog: activeGame.ai1Progress, emoji: '🚗', y: 215, color: '#f43f5e' },
+                    { label: 'AI Cruiser', prog: activeGame.ai2Progress, emoji: '🚙', y: 290, color: '#a855f7' }
+                ];
+
+                const trackStart = 50;
+                const trackEnd = W - 70;
+                const trackLen = Math.max(100, trackEnd - trackStart);
+
+                // Finish Line
+                ctx.strokeStyle = '#fbbf24';
+                ctx.setLineDash([6, 6]);
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(trackEnd + 20, 105);
+                ctx.lineTo(trackEnd + 20, 330);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                lanes.forEach(lane => {
+                    // Lane road line
+                    ctx.strokeStyle = '#1f2937';
+                    ctx.lineWidth = 36;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(trackStart, lane.y);
+                    ctx.lineTo(trackEnd + 20, lane.y);
+                    ctx.stroke();
+
+                    // Car Position
+                    const carX = trackStart + (lane.prog / 100) * trackLen;
+                    ctx.font = '30px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(lane.emoji, carX, lane.y + 10);
+
+                    ctx.fillStyle = lane.color;
+                    ctx.font = 'bold 11px Vazirmatn, Inter, sans-serif';
+                    ctx.fillText(lane.label, carX, lane.y - 22);
+                });
+            }
+
+            activeGame.animId = requestAnimationFrame(gameLoop);
+        }
+
+        /* ==========================================================================
+           9. BOOTSTRAP ON LOAD
+           ========================================================================== */
+        window.onload = function () {
+            applyTranslations();
+            updateGameHighscoresUI();
+        };
+    </script>
+<!-- ارتقا: کل این فایل را درست قبل از </body> بچسبان -->
+<style>
+body.dark,.dark body{background:radial-gradient(60% 45% at 15% 0,#1d4ed855,transparent),radial-gradient(50% 45% at 100% 20%,#7c3aed44,transparent),radial-gradient(60% 50% at 50% 110%,#06b6d433,transparent),#0b1020 fixed}
+#lessons-grid>div{border-radius:22px;background-image:linear-gradient(160deg,#38bdf81f,transparent 55%);transition:.25s}
+#lessons-grid>div:hover{transform:translateY(-6px);box-shadow:0 14px 34px #0ea5e944;border-color:#38bdf8}
+#keyboard-wrapper{background-image:linear-gradient(180deg,#38bdf812,transparent)}
+#virtual-keyboard>div{width:100%}
+#virtual-keyboard .kb-key{flex:1 1 0;min-width:0;max-width:3.3rem;border-bottom:4px solid var(--f);background-image:linear-gradient(#ffffff22,transparent)}
+#virtual-keyboard #key-Backspace,#virtual-keyboard #key-Tab,#virtual-keyboard #key-CapsLock,#virtual-keyboard #key-Enter,#virtual-keyboard #key-ShiftLeft,#virtual-keyboard #key-ShiftRight{flex-grow:1.6;max-width:5rem}
+#virtual-keyboard #key-Space{flex-grow:8;max-width:20rem}
+.char-box{display:inline;padding:0;transition:none}
+.hands{width:100%;max-width:520px;margin:auto;display:block;overflow:visible}
+.hands .finger-pill{fill:currentColor;fill-opacity:.2;stroke:currentColor;stroke-width:2;opacity:.6}
+.hands .finger-pill-active{fill-opacity:.95;opacity:1;transform:translateY(-8px);filter:drop-shadow(0 0 8px currentColor);box-shadow:none}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
+</style>
+<script>
+(()=>{
+const COLORS={L5:'#fb7185',L4:'#fbbf24',L3:'#34d399',L2:'#38bdf8',L1:'#c084fc',R1:'#c084fc',R2:'#38bdf8',R3:'#34d399',R4:'#fbbf24',R5:'#fb7185'};
+const keys=KEYBOARD_ROWS.flat();
+
+/* دست‌های گرافیکی */
+const F=[['L5',20,38,58],['L4',52,20,76],['L3',84,8,88],['L2',116,22,74],['L1',150,66,48,35],['R1',326,66,48,-35],['R2',360,22,74],['R3',392,8,88],['R4',424,20,76],['R5',456,38,58]];
+const box=document.getElementById('finger-L5').closest('div[dir="ltr"]');
+box.innerHTML='<svg class="hands" viewBox="0 0 500 160"><g fill="#64748b33"><rect x="20" y="92" width="122" height="62" rx="30"/><rect x="360" y="92" width="122" height="62" rx="30"/></g>'+
+F.map(([id,x,y,h,r])=>`<g transform="rotate(${r||0} ${x+12} ${y+h})"><rect id="finger-${id}" class="finger-pill" x="${x}" y="${y}" width="25" height="${h}" rx="12" style="color:${COLORS[id]}"/></g>`).join('')+'</svg>';
+
+const build=buildVirtualKeyboard;
+buildVirtualKeyboard=()=>{build();keys.forEach(k=>document.getElementById('key-'+k.code)?.style.setProperty('--f',COLORS[k.finger]))};
+
+/* اتصال درست حروف فارسی و شکستن سطر */
+const render=renderTypingText;
+renderTypingText=()=>{render();document.querySelectorAll('#typing-text-container span').forEach((s,i)=>{if(state.targetText[i]===' '){s.textContent=' ';s.classList.remove('px-1.5')}})};
+
+/* کلمه‌ها فقط از حروف آموخته‌شده */
+const BANK={
+fa:'بت تب بین تن نیت بیت سیب سم مست نسیم تیم متن شیک کیک کمک نمک مشک شنبه کتک مال سال لباس تاب آب کتاب سلام کلاس نان تلاش گل گرگ برگ سنگ ماه راه همه گاه شاه مهتاب قلم قند عشق عقل عمو فکر سفر برف قایق دفتر خانه خوب صبح چای چشم جنگل صدا حیاط پنج دست در درس مادر پدر برادر دریا باران زمین روز زیبا ساز میز پا پسر طلا وطن ظرف نور رود امید دوست سبز زرد پرواز خلبان موتور مدار باغ ساعت',
+en:'sad lad ask all fall flask salad gas glass half hall has had dash flash sea see seed like lake life idea side field file said red rude true rule tree fire ride tried later letter year yet they that there what who how work word low slow flow show will would power paper people quit quick quiet equal move more make mind time team water cat car can nice night note new name moon come voice music zero zone box buzz size next best brave'};
+const LV={fa:{1:'بیتن',2:'سم',3:'شک',4:'',5:'ال',6:'گه',7:'قفغع',8:'ضصثخحجچ',9:'',10:'زرذد',11:'ظطپو'},en:{1:'fjdk',2:'sla',3:'gh',4:'',5:'eiru',6:'wqopty',7:'',8:'cmvn',9:'zxb'}};
+const rnd=a=>a[Math.random()*a.length|0];
+let mine={};try{mine=JSON.parse(localStorage.getItem('typingWords'))||{}}catch(e){}
+function words(n){
+  const map=LV[state.lang];let set='',fresh='';
+  for(let i=1;i<=n;i++)if(map[i]!==undefined){set+=map[i];if(map[i])fresh=map[i]}
+  const ok=w=>w&&[...w].every(c=>set.includes(c));
+  const all=(BANK[state.lang]+' '+(mine[state.lang]||'')).split(/\s+/).filter(ok);
+  const hot=all.filter(w=>[...fresh].some(c=>w.includes(c)));
+  const fake=()=>Array.from({length:2+(Math.random()*3|0)},(_,i)=>rnd(i%2?set:fresh)).join('');
+  return Array.from({length:22},()=>all.length<8&&(Math.random()<.5||!all.length)?fake():hot.length>3&&Math.random()<.7?rnd(hot):rnd(all)).join(' ');
+}
+const start=startLesson;
+startLesson=l=>{const n=+l.id.split('-')[1];if(l.id!=='custom'&&LV[state.lang][n]!==undefined)l.text=words(n);start(l)};
+
+/* تایپ بدون عوض‌کردن زبان سیستم */
+const EN={Digit1:'!',Digit5:'%',Slash:'?',Quote:'"',Semicolon:':'};
+CHAR_TO_KEY_MAP['ژ']={code:'KeyC',shift:true};
+window.addEventListener('keydown',e=>{
+  const game=e.target.id==='game-input';
+  if(e.ctrlKey||e.metaKey||e.altKey||(!game&&(state.currentView!=='practice'||state.isFinished)))return;
+  const k=keys.find(k=>k.code===e.code&&k.en.length===1);if(!k)return;
+  let c=state.lang==='fa'&&!e.code.startsWith('Digit')?k.fa:k.en;
+  if(e.shiftKey){
+    if(state.lang==='en')c=EN[e.code]||c.toUpperCase();
+    else c=Object.keys(CHAR_TO_KEY_MAP).find(x=>CHAR_TO_KEY_MAP[x].shift&&CHAR_TO_KEY_MAP[x].code===e.code)||c;
+  }
+  e.preventDefault();e.stopImmediatePropagation();
+  if(game){e.target.value+=c;e.target.dispatchEvent(new Event('input'))}else handleCharacterTyped(c);
+},true);
+
+/* کلمه‌های من: برای اضافه‌کردن کلمه بدون ویرایش کد */
+const go=document.querySelector('[onclick="startCustomTextLesson()"]'),sv=document.createElement('button');
+sv.className='px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold';sv.textContent='افزودن به کلمه‌های من';
+sv.onclick=()=>{const t=document.getElementById('custom-textarea').value.trim();if(!t)return;mine[state.lang]=((mine[state.lang]||'')+' '+t).trim();try{localStorage.setItem('typingWords',JSON.stringify(mine))}catch(e){}sv.textContent='اضافه شد ✓';setTimeout(()=>sv.textContent='افزودن به کلمه‌های من',1500)};
+go.before(sv);
+
+/* جشن پایان مرحله */
+const finish=finishLesson;
+finishLesson=()=>{finish();for(let i=0;i<70;i++){const d=document.createElement('i');d.className='confetti';d.style.cssText=`left:${Math.random()*100}%;background:${rnd(Object.values(COLORS))};animation-delay:${Math.random()*.6}s`;document.body.append(d);setTimeout(()=>d.remove(),3200)}};
+
+/* آسمان پرستاره در بازی‌ها */
+const stars=Array.from({length:60},()=>[Math.random(),Math.random(),Math.random()*2+.5]);
+const loop=gameLoop;
+gameLoop=t=>{loop(t);if(!activeGame.type||activeGame.isOver)return;const c=document.getElementById('game-canvas'),x=c.getContext('2d');x.save();x.globalCompositeOperation='lighter';x.fillStyle='#ffffff66';stars.forEach(([a,b,s])=>x.fillRect(a*c.width,(b*c.height+t*s/60)%c.height,s,s));x.restore()};
+})();
+</script>
+</body>
+</html>

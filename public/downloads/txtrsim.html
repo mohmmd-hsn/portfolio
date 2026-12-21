@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>آزمایشگاه سه‌بعدی TX–TR با ATmega32</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090d16;--gl:rgba(15,23,42,.8);--bd:rgba(255,255,255,.1);--tx:#f1f5f9;--mu:#94a3b8;--cy:#22d3ee;--am:#f59e0b;--gn:#10b981;--rd:#f87171;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;padding:8px;line-height:1.7;font-size:13px}
+.gl{background:var(--gl);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:16px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.45);margin-bottom:10px}
+h1{font-size:15px;margin:0}h2{font-size:13px;margin:0 0 8px;color:var(--cy)}.sub{color:var(--mu);font-size:11px}
+.views{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
+button,select{font-family:inherit;font-size:12px;background:#1e293b;color:var(--tx);border:1px solid #334155;border-radius:10px;padding:6px 10px;white-space:nowrap}
+button:active,button.on{background:#0891b2;border-color:#22d3ee}
+select{width:100%}
+input[type=range]{width:100%;accent-color:#06b6d4}
+#stage{position:sticky;top:0;z-index:20;height:42vh;min-height:280px;border-radius:16px;overflow:hidden;border:1px solid var(--bd);margin-bottom:10px;background:#0a0f1d}
+#v3{width:100%;height:100%}#v3 canvas{touch-action:none;display:block}
+#hover{position:absolute;top:8px;right:8px;left:8px;pointer-events:none;opacity:0;transition:opacity .25s;font-size:11px;text-align:center}
+#hover div{display:inline-block;background:var(--gl);border:1px solid var(--bd);border-radius:10px;padding:4px 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.badge{background:rgba(34,211,238,.18);color:#67e8f9;border-radius:6px;padding:0 8px;font-family:monospace;font-weight:700}
+.lcd{direction:ltr;background:#8fa374;color:#0f2002;font:700 16px/1.4 "Courier New",monospace;padding:8px 12px;border-radius:8px;border:3px solid #1e293b;box-shadow:inset 0 0 12px rgba(0,0,0,.6);white-space:pre;width:fit-content;margin:auto;letter-spacing:1px}
+canvas.c{width:100%;display:block}
+.st{background:rgba(2,6,23,.6);border:1px solid #1e293b;border-radius:12px;padding:8px 10px;margin-top:8px}.st b{display:block;font-size:12px}.st p{margin:2px 0 0;color:#cbd5e1;font-size:11.5px}
+.ro{direction:ltr;text-align:center;font:11px monospace;color:var(--mu);margin-top:4px}
+@media(min-width:1000px){body{padding:14px}main{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;height:calc(100vh - 150px)}#stage{height:100%;position:relative}#panels{overflow-y:auto;padding-left:4px}}
+</style>
+</head>
+<body>
+<header class="gl">
+<h1>آزمایشگاه سه‌بعدی Torque Receiver (TX–TR) با ATmega32</h1>
+<div class="sub">زاویه ← سیگنال الکتریکی ← مدار واسط ← ADC / شمارنده ← LCD</div>
+<div class="views"><button onclick="cam('o')">نمای کلی</button><button onclick="cam('t')">TX / TR</button><button onclick="cam('i')">مدار واسط</button><button onclick="cam('m')">میکرو و LCD</button></div>
+</header>
+<main>
+<section id="stage"><div id="v3"></div><div id="hover"><div id="hv"></div></div></section>
+<aside id="panels">
+<div class="gl">
+<h2>کنترل زاویه TX (دسته را در صحنه هم می‌توانی بکشی)</h2>
+<div class="row" style="margin:0"><span>TX:</span><span class="badge" id="txb">45.0°</span><span style="margin-right:auto;color:var(--mu)">TR: <b id="trb" style="color:var(--am)">45.0°</b></span></div>
+<input type="range" id="sl" min="0" max="360" step="0.5" value="45">
+<div class="row"><select id="md"><option value="synchro">۱) سین‌کرو واقعی + مدار واسط (sin/cos)</option><option value="pot">۲) پتانسیومتر روی شفت TR</option><option value="enc">۳) انکودر روی شفت TR (INT0/INT1)</option></select></div>
+<div class="row"><span>اصطکاک/بار: <b id="fv">0.5</b>°</span><input type="range" id="fr" min="0" max="4" step="0.1" value="0.5" style="flex:1"></div>
+<div class="row"><button id="bs">جاروی خودکار</button><button id="bp">پله ۹۰°</button><button id="be">ایجاد خطای پالس</button></div>
+</div>
+<div class="gl"><h2>نمایشگر LCD 16×2</h2><div class="lcd" id="lcd"></div><div class="ro" id="res"></div></div>
+<div class="gl"><h2>اسیلوسکوپ سیگنال‌ها</h2><canvas class="c" id="sc" width="360" height="120"></canvas><div class="ro" id="vt"></div></div>
+<div class="gl"><h2>خطای e = θTX − θTR (۱۰ ثانیه اخیر)</h2><canvas class="c" id="ch" width="360" height="110"></canvas><div class="ro"><span style="color:#22d3ee">خطای واقعی</span> | <span style="color:#f87171">خطای اندازه‌گیری‌شده</span></div></div>
+<div class="gl"><h2>مراحل تبدیل زاویه به عدد</h2><div id="steps"></div></div>
+<div class="gl"><h2>نحوه اتصال سیم‌ها</h2><div id="wire" style="font-size:12px"></div></div>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id),D=Math.PI/180,wrap=a=>((a%360)+360)%360,w180=a=>{a=wrap(a);return a>180?a-360:a};
+let tx=45,tr=45,vel=0,mode='synchro',fric=.5,sweep=false,encOff=0,hist=[],T=0,controls,txU,trU,wg,pulses=[],sensG,sLab,lcdTex,lcdG,lastL='',lastS='';
+const box=$('v3'),R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));box.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x0a0f1d);S.fog=new THREE.FogExp2(0x0a0f1d,.02);
+const C=new THREE.PerspectiveCamera(45,1,.1,100);
+S.add(new THREE.AmbientLight(0xffffff,.75));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(6,14,8);S.add(dl);const pl=new THREE.PointLight(0x06b6d4,1.2,14);pl.position.set(-4,3,-2);S.add(pl);
+const mat=(c,m,r)=>new THREE.MeshStandardMaterial({color:c,metalness:m||0,roughness:r==null?.6:r});
+const add=(m,x,y,z,p)=>{m.position.set(x,y,z);(p||S).add(m);return m};
+const bx=(w,h,d,c,x,y,z,p)=>add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c)),x,y,z,p);
+const cy=(r,h,c,x,y,z,p,m)=>add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,32),mat(c,m)),x,y,z,p);
+const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn&&fn(g);return{t:new THREE.CanvasTexture(c),g}};
+const tags=[];const tag=(m,n,d)=>{m.userData={n,d};tags.push(m);return m};
+function plane(w,d,t,x,y,z,tilt){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.rotation.x=-Math.PI/2+(tilt||0);return add(m,x,y,z)}
+function lab(o,s){const g=o.g;g.clearRect(0,0,256,64);g.fillStyle='#e2e8f0';g.font='bold 26px Vazirmatn,Tahoma';g.textAlign='center';g.fillText(s,128,42);o.t.needsUpdate=true}
+function addLab(s,x,z){const o=tex(256,64);lab(o,s);plane(3.2,.8,o.t,x,.02,z);return o}
+// table
+add(new THREE.Mesh(new THREE.BoxGeometry(18,.6,10),mat(0x1e293b,.2,.4)),0,-.3,0);const gh=new THREE.GridHelper(18,18,0x38bdf8,0x334155);gh.position.y=.01;S.add(gh);
+// dial texture
+const dT=tex(256,256,g=>{g.fillStyle='#f4f1e8';g.beginPath();g.arc(128,128,127,0,7);g.fill();g.strokeStyle=g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';g.font='bold 17px sans-serif';for(let i=0;i<72;i++){const a=i*Math.PI/36,l=i%6==0?16:(i%2?6:10),s=Math.sin(a),c=Math.cos(a);g.lineWidth=i%6==0?2:1;g.beginPath();g.moveTo(128+s*121,128-c*121);g.lineTo(128+s*(121-l),128-c*(121-l));g.stroke();if(i%6==0)g.fillText(String(i*5),128+s*92,128-c*92)}});
+function unit(x,z,col,n,d){const g=new THREE.Group();g.position.set(x,0,z);S.add(g);
+ const b=tag(cy(1.25,1.4,0x475569,0,.7,0,g,.8),n,d);
+ const dd=new THREE.Mesh(new THREE.CircleGeometry(1.15,48),new THREE.MeshBasicMaterial({map:dT.t}));dd.rotation.x=-Math.PI/2;add(dd,0,1.41,0,g);
+ const pv=new THREE.Group();pv.position.y=1.45;g.add(pv);const nd=bx(.1,.06,1.05,col,0,.03,-.52,pv);const kb=cy(.22,.3,0x0f172a,0,.15,0,pv);
+ return{g,pv,hit:[b,dd,nd,kb]}}
+txU=unit(-6,-1.5,0x0ea5e9,'TX (فرستنده گشتاور)','زاویه مرجع را می‌دهد؛ با کشیدن دسته می‌چرخد');
+trU=unit(-2,-1.5,0xf59e0b,'TR (گیرنده گشتاور)','با گشتاور الکتریکی از TX پیروی می‌کند و کمی خطا دارد');
+addLab('TX',-6,.7);addLab('TR',-2,.7);
+// sensor on TR
+sensG=new THREE.Group();S.add(sensG);const sB=bx(1.5,1,1,0x2b6cb0,-2,.5,-3.9,sensG);tag(sB,'حسگر زاویه روی شفت TR','با میله به شفت TR کوپل شده');bx(.22,.22,1.4,0xaaaaaa,-2,.9,-3.1,sensG);
+const sp=new THREE.Group();sp.position.set(-2,1.05,-3.9);sensG.add(sp);bx(.1,.06,.8,0xffd400,0,0,-.4,sp);sLab=addLab('',-2,-4.7);
+// interface board
+const ib=bx(3.6,.14,2.6,0x1e3a8a,3,.07,-2.2);tag(ib,'مدار واسط','Scott-T، یکسوساز سنکرون و فیلتر: سه ولتاژ AC را به sin و cos با سطح DC ۰ تا ۵ ولت تبدیل می‌کند');
+for(let i=0;i<4;i++){cy(.2,.4,0x0284c7,1.9+i*.8,.3,-2.8);bx(.32,.15,.16,0x111827,1.9+i*.8,.2,-1.9)}addLab('مدار واسط',3,-.7);
+// MCU board
+const mb=bx(4.4,.15,3,0x065f46,-.5,.08,2.4);tag(mb,'برد ATmega32','ADC ده‌بیتی، وقفه‌های INT0/INT1 و پورت LCD');bx(2.2,.25,.7,0x111827,-.5,.28,2.4);
+plane(2,.6,tex(128,40,g=>{g.fillStyle='#fff';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText('ATmega32',64,28)}).t,-.5,.42,2.4);addLab('ATmega32',-.5,4.3);
+// LCD
+const lf=bx(3.4,.45,1.5,0x0f172a,4.2,.25,2.6);tag(lf,'LCD کاراکتری 16×2','زاویه‌ها و خطا را نشان می‌دهد');
+lcdG=tex(352,88);lcdTex=lcdG.t;plane(3,.76,lcdTex,4.2,.5,2.6,.45);addLab('LCD',4.2,4.1);
+function lcd3(a,b){const g=lcdG.g;g.fillStyle='#8fa374';g.fillRect(0,0,352,88);g.fillStyle='#0f2002';g.font='bold 34px "Courier New",monospace';g.textBaseline='middle';g.fillText(a,6,22);g.fillText(b,6,66);lcdTex.needsUpdate=true}
+// wires
+wg=new THREE.Group();S.add(wg);
+function arch(a,b,h,col,sig,r){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),M=A.clone().add(B).multiplyScalar(.5);M.y+=h;const cv=new THREE.CatmullRomCurve3([A,M,B]);wg.add(new THREE.Mesh(new THREE.TubeGeometry(cv,24,r||.045,6),mat(col,0,.3)));
+ if(sig){const p=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:0xffffff}));wg.add(p);pulses.push({cv,p,o:Math.random()})}}
+const WT={synchro:'<b>سین‌کرو (۳ سیم + تحریک):</b> روتور TR با AC مرجع (مثلاً ۲۶ ولت ۴۰۰ هرتز) تحریک می‌شود. سه سیم استاتور S1 تا S3 هر دو دستگاه به مدار واسط می‌روند؛ مدار واسط آن‌ها را به دو ولتاژ DC (sin و cos با مرکز ۲٫۵ ولت) تبدیل می‌کند. خروجی TR به PA2 و PA3 و خروجی TX به PA0 و PA1 می‌رود و زاویه با atan2 به دست می‌آید. <b style="color:#f87171">هشدار:</b> ولتاژ AC خام را هرگز مستقیم به پایه ADC وصل نکن.',pot:'<b>پتانسیومتر (۳ سیم):</b> قرمز = +5V ، مشکی = GND ، زرد (پایه وسط) = ADC مثل PA0. پتانسیومتر به شفت TR کوپل است. AVCC و AREF باید ۵ ولت باشند و اگر LCD روی PORTA است از کانال ADC آزاد دیگر استفاده کن. زاویه TX در این حالت همان مقدار دستی است.',enc:'<b>انکودر (۴ سیم):</b> قرمز = +5V ، مشکی = GND ، آبی = فاز A به PD2 (INT0) ، سبز = فاز B به PD3 (INT1). برای open-collector از PORTD=0x0C; استفاده کن. انکودر نسبی است و زاویه صفر آن لحظه روشن شدن است. زاویه TX همان مقدار دستی است.'};
+function build(){wg.remove(...wg.children);pulses=[];sensG.visible=mode!='synchro';
+ if(mode=='synchro'){const cs=[0xef4444,0xf59e0b,0x3b82f6];for(let i=0;i<3;i++){arch([-6,1.0,-2.7],[1.2,.25,-3.0+i*.2],1.4+i*.2,cs[i]);arch([-2,1.0,-2.7],[1.2,.25,-2.1+i*.2],1.2+i*.2,cs[i])}
+  for(let i=0;i<4;i++)arch([2+i*.4,.2,-.95],[.7+i*.3,.3,.9],.7,0x10b981,true)}
+ else{const cs=mode=='pot'?[0xef4444,0xf2c200,0x111111]:[0xef4444,0x111111,0x3b82f6,0x22c55e];cs.forEach((c,i)=>arch([-1.25,.5,-3.9+(i-1.5)*.18],[-1.5+i*.3,.3,.9],2.2,c,mode=='pot'?i==1:i>=2))}
+ for(let i=0;i<4;i++)arch([1.8,.3,1.8+i*.25],[2.6,.3,2.2+i*.2],.3,0x94a3b8);
+ lab(sLab,mode=='pot'?'پتانسیومتر':mode=='enc'?'انکودر':'');sB.material.color.set(mode=='pot'?0x2b6cb0:0x2d2d2d);$('wire').innerHTML=WT[mode];hist=[];encOff=0;lastS=''}
+// camera + interaction
+function resize(){const w=box.clientWidth||320,h=box.clientHeight||300;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(box);
+const rc=new THREE.Raycaster(),pn=new THREE.Plane(new THREE.Vector3(0,1,0),-1.45),hv=new THREE.Vector3(),el=R.domElement;let dragK=false;
+const nd=e=>{const r=el.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1)};
+function setTx(e){rc.setFromCamera(nd(e),C);if(rc.ray.intersectPlane(pn,hv)){tx=wrap(Math.atan2(hv.x-txU.g.position.x,-(hv.z-txU.g.position.z))/D);sweep=false;$('bs').classList.remove('on');$('sl').value=tx}}
+function info(e){rc.setFromCamera(nd(e),C);const h=rc.intersectObjects(tags);const o=$('hover');if(h.length){$('hv').innerHTML='<b>'+h[0].object.userData.n+'</b> — '+h[0].object.userData.d;o.style.opacity=1}else o.style.opacity=0}
+el.addEventListener('pointerdown',e=>{rc.setFromCamera(nd(e),C);if(rc.intersectObjects(txU.hit).length){dragK=true;controls&&(controls.enabled=false);setTx(e)}info(e)});
+window.addEventListener('pointermove',e=>{if(dragK)setTx(e)});
+window.addEventListener('pointerup',()=>{if(dragK){dragK=false;controls.enabled=true}});
+el.addEventListener('mousemove',info);
+controls=new THREE.OrbitControls(C,el);controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2-.05;controls.minDistance=4;controls.maxDistance=34;
+const V={o:[[0,13,17],[0,.5,0]],t:[[-4,6,5],[-4,.8,-1.5]],i:[[3,5,3],[3,.2,-2]],m:[[1.5,5,8],[1.5,.3,2.5]]};
+function cam(k){const[p,t]=V[k],f=C.aspect<1?1.6:1,tg=new THREE.Vector3(...t),np=tg.clone().add(new THREE.Vector3(...p).sub(tg).multiplyScalar(f)),sp0=C.position.clone(),st=controls.target.clone(),t0=performance.now();
+ (function s(n){const u=Math.min((n-t0)/900,1),e=1-Math.pow(1-u,3);C.position.lerpVectors(sp0,np,e);controls.target.lerpVectors(st,tg,e);if(u<1)requestAnimationFrame(s)})(t0)}
+// sensing
+const noise=()=>Math.random()<.2?(Math.random()<.5?-1:1):0,adc=v=>Math.max(0,Math.min(1023,Math.round(v/5*1023)+noise()));
+function sync(a){const s=adc(2.5+2.5*Math.sin(a*D)),c=adc(2.5+2.5*Math.cos(a*D));return{th:wrap(Math.atan2(s-511.5,c-511.5)/D),s,c}}
+const f1=(v,n)=>v.toFixed(n==null?1:n);
+function measure(){
+ if(mode=='synchro'){const a=sync(tx),b=sync(tr);return{txm:a.th,trm:b.th,code:'A:'+String(b.s).padStart(4,'0'),res:'رزولوشن ≈ ۰٫۲° (ADC ده‌بیتی روی sin/cos)',vt:'Vsin='+f1(b.s/1023*5,2)+'V  Vcos='+f1(b.c/1023*5,2)+'V',
+  st:[['۱) زاویه شفت TR = '+f1(wrap(tr))+'°','روتور با AC مرجع تحریک می‌شود و استاتور سه ولتاژ AC با دامنه‌های متناسب با cos(θ)، cos(θ−120°) و cos(θ−240°) می‌دهد.'],['۲) مدار واسط (Scott-T، دمدولاتور، فیلتر)','سه فاز به دو سیگنال sinθ و cosθ تبدیل می‌شود: Vsin = '+f1(b.s/1023*5,2)+' V ، Vcos = '+f1(b.c/1023*5,2)+' V (مرکز ۲٫۵ ولت).'],['۳) دو کانال ADC','ADC(sin) = '+b.s+' ، ADC(cos) = '+b.c+' ؛ زاویه صفر در ۵۱۱٫۵ است و دور کامل ۳۶۰° پوشش داده می‌شود.'],['۴) میکرو و LCD','θ = atan2(s−511.5 , c−511.5) = '+f1(b.th)+'° ؛ خطا = θTX − θTR روی LCD.']]}}
+ if(mode=='pot'){const th=wrap(tr),A=adc(Math.min(th,270)/270*5),V=Math.min(th,270)/270*5;return{txm:tx,trm:A*270/1023,code:'A:'+String(A).padStart(4,'0'),res:'رزولوشن ≈ ۰٫۲۶° ، فقط ۰ تا ۲۷۰°',vt:'V='+f1(V,2)+' V  ADC='+A+(th>270?'  (اشباع!)':''),
+  st:[['۱) زاویه شفت TR = '+f1(th)+'°','شفت TR پتانسیومتر را می‌چرخاند (مسیر مقاومتی فقط حدود ۲۷۰° است).'],['۲) تقسیم‌کننده ولتاژ','V = θ/270 × 5 = '+f1(V,2)+' V'+(th>270?' — از ۲۷۰° گذشته و ولتاژ ثابت مانده است.':'')],['۳) ADC ده‌بیتی','ADC = V/5 × 1023 = '+A+' (هر پله ≈ ۴٫۹ mV)'],['۴) میکرو و LCD','θ = ADC × 270/1023 = '+f1(A*270/1023)+'° ؛ TX همان مقدار دستی است.']]}}
+ const cpr=1440,cnt=((Math.round(wrap(tr)/360*cpr)+encOff)%cpr+cpr)%cpr;
+ return{txm:tx,trm:cnt*.25,code:'C:'+String(cnt).padStart(4,'0'),res:'رزولوشن ۰٫۲۵° (۳۶۰ PPR × ۴) ، چرخش کامل',vt:'Count='+cnt+(encOff?'  (آفست پالس گم‌شده '+encOff+')':''),
+  st:[['۱) زاویه شفت TR = '+f1(wrap(tr))+'°','قرص شیاردار انکودر با شفت می‌چرخد.'],['۲) پالس‌های A و B','دو موج مربعی ۰/۵ ولت با ۹۰° اختلاف فاز؛ هر دور ۳۶۰×۴ = ۱۴۴۰ لبه.'],['۳) وقفه INT0 و INT1','با هر لبه شمارنده بالا یا پایین می‌رود (جهت از ترتیب A و B). Count = '+cnt],['۴) میکرو و LCD','θ = Count × 360/1440 = '+f1(cnt*.25,2)+'° ؛ TX همان مقدار دستی است.']]}}
+// drawing
+function scope(){const c=$('sc'),g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.font='11px Vazirmatn,Tahoma';g.lineWidth=1;g.strokeStyle='#334155';g.beginPath();g.moveTo(8,h/2);g.lineTo(w-8,h/2);g.stroke();g.lineWidth=2;
+ const ln=(fn,col)=>{g.strokeStyle=col;g.beginPath();for(let i=0;i<=240;i++){const x=8+i/240*(w-16),y=fn(i/240);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()};
+ if(mode=='synchro'){const a=tr*D;ln(u=>h/2-Math.sin(a)*Math.sin(u*50+T*8)*(h/2-12),'#f59e0b');ln(u=>h/2-Math.cos(a)*Math.sin(u*50+T*8)*(h/2-12),'#22d3ee');g.fillStyle='#f59e0b';g.fillText('sinθ·حامل AC',w-86,12);g.fillStyle='#22d3ee';g.fillText('cosθ·حامل AC',w-86,26)}
+ else if(mode=='pot'){const th=wrap(tr);g.strokeStyle='#38bdf8';g.beginPath();g.moveTo(8,h-8);g.lineTo(8+270/360*(w-16),10);g.lineTo(w-8,10);g.stroke();g.fillStyle='#f87171';g.beginPath();g.arc(8+th/360*(w-16),h-8-Math.min(th,270)/270*(h-18),5,0,7);g.fill();g.fillStyle='#94a3b8';g.fillText('ولتاژ پایه وسط بر حسب زاویه (۰ تا ۵ V)',10,h-1)}
+ else{const th=wrap(tr);[['A',0,'#22d3ee',8],['B',.25,'#f87171',64]].forEach(([k,o,col,y0])=>{g.strokeStyle=col;g.beginPath();for(let i=0;i<=240;i++){const d=(i/240-.5)*6,f=th+d-o,v=((f%1)+1)%1<.5,x=8+i/240*(w-16),y=y0+(v?0:34);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.fillStyle=col;g.fillText('فاز '+k,w-40,y0+12)});g.strokeStyle='#94a3b8';g.setLineDash([3,3]);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.stroke();g.setLineDash([])}}
+function chart(){const c=$('ch'),g=c.getContext('2d'),w=c.width,h=c.height,R0=60;g.clearRect(0,0,w,h);g.strokeStyle='#334155';g.lineWidth=1;g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();g.fillStyle='#94a3b8';g.font='10px monospace';g.fillText('+60°',2,10);g.fillText('-60°',2,h-3);g.lineWidth=1.8;
+ [['t','#22d3ee'],['m','#f87171']].forEach(([k,col])=>{g.strokeStyle=col;g.beginPath();hist.forEach((p,i)=>{const x=i/500*w,y=h/2-Math.max(-R0,Math.min(R0,p[k]))/R0*(h/2-6);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()})}
+// ui
+$('sl').oninput=e=>{tx=+e.target.value;sweep=false;$('bs').classList.remove('on')};
+$('fr').oninput=e=>{fric=+e.target.value;$('fv').textContent=f1(fric)};
+$('md').onchange=e=>{mode=e.target.value;build()};
+$('bs').onclick=()=>{sweep=!sweep;$('bs').classList.toggle('on',sweep)};
+$('bp').onclick=()=>{sweep=false;$('bs').classList.remove('on');tx=wrap(tx+90);$('sl').value=tx};
+$('be').onclick=()=>{if(mode=='enc')encOff-=9};
+// loop
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+ if(sweep){tx=wrap(tx+25*dt);$('sl').value=tx}
+ const wn=7,n=5,h=dt/n;for(let i=0;i<n;i++){const e=w180(tx-tr);let a=wn*wn*Math.sin(e*D)/D-2*.7*wn*vel;if(Math.abs(e)<fric&&Math.abs(vel)<3)a=-vel*20;vel+=a*h;tr+=vel*h}tr=wrap(tr);
+ const m=measure(),eT=w180(tx-tr),eM=w180(m.txm-m.trm);
+ txU.pv.rotation.y=-tx*D;trU.pv.rotation.y=-tr*D;sp.rotation.y=-tr*D;
+ hist.push({t:eT,m:eM});if(hist.length>500)hist.shift();
+ const l1=('TX:'+f1(wrap(tx)).padStart(5,'0')+' E:'+(eM>=0?'+':'')+f1(eM)).slice(0,16).padEnd(16),l2=('TR:'+f1(m.trm).padStart(5,'0')+' '+m.code).slice(0,16).padEnd(16);
+ if(l1+l2!==lastL){lastL=l1+l2;$('lcd').textContent=l1+'\n'+l2;lcd3(l1,l2)}
+ $('txb').textContent=f1(wrap(tx))+'°';$('trb').textContent=f1(tr)+'°';$('res').textContent=m.res;$('vt').textContent=m.vt;
+ const sh=m.st.map(s=>'<div class="st"><b>'+s[0]+'</b><p>'+s[1]+'</p></div>').join('');if(sh!==lastS){lastS=sh;$('steps').innerHTML=sh}
+ pulses.forEach(p=>p.p.position.copy(p.cv.getPoint((T*.4+p.o)%1)));
+ scope();chart();controls.update();R.render(S,C);requestAnimationFrame(frame)}
+build();resize();C.position.set(0,13,17);cam('o');requestAnimationFrame(frame);
+</script>
+</body>
+</html>

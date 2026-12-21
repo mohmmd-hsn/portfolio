@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فیزیک ترانزیستور دوقطبی (BJT)</title>
+<style>
+:root{--bg:#0f1420;--fg:#e8ecf5;--mut:#9aa6bf;--card:#171e2e;--acc:#ffc247;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f6fb;--fg:#141a28;--mut:#56617a;--card:#fff;--acc:#b97a00;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#0f1420;--fg:#e8ecf5;--mut:#9aa6bf;--card:#171e2e;--acc:#ffc247;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;line-height:1.9}
+main{max-width:860px;margin:0 auto;padding:12px}
+canvas{width:100%;height:auto;background:var(--card);border-radius:12px;display:block}
+.bar{height:4px;background:var(--card);border-radius:2px;margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.ctl{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0}
+button{background:var(--card);color:var(--fg);border:1px solid var(--mut);border-radius:8px;padding:6px 16px;font:inherit;cursor:pointer}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);opacity:.4;cursor:pointer}.dot.on{background:var(--acc);opacity:1}
+.card{background:var(--card);border-radius:12px;padding:10px 16px}
+h2{margin:4px 0;font-size:1.1rem;color:var(--acc)}p{margin:4px 0;font-size:.95rem}
+.lg{font-size:.8rem;color:var(--mut);text-align:center}
+</style></head><body><main>
+<canvas id="c"></canvas>
+<div class="bar"><i id="pg"></i></div>
+<div class="ctl"><button id="nx">◀ قبلی</button><button id="pl">⏸ توقف</button><button id="pv">بعدی ▶</button><span id="dots" style="display:flex;gap:6px;margin-inline-start:10px"></span></div>
+<div class="lg">● الکترون &nbsp; ○ حفره &nbsp; + یون دهنده ثابت &nbsp; − یون پذیرنده ثابت &nbsp; (ناحیه زرد = ناحیه تخلیه)</div>
+<div class="card"><h2 id="tt"></h2><p id="bd"></p></div>
+</main>
+<script>
+const SC=[
+["۱) ساختار و آلایش",`ترانزیستور دوقطبی (BJT) یک بلور نیمه‌هادی با سه ناحیه پشت‌سرهم N–P–N است. «آلایش» یعنی افزودن عمدی اتم‌های ناخالص: در ناحیه N اتم‌های دهنده (مثل فسفر) هر کدام یک الکترون آزاد می‌دهند و در ناحیه P اتم‌های پذیرنده (مثل بور) جای خالی الکترون یا همان «حفره» می‌سازند.<br><br>امیتر عمداً بسیار پرآلایش است تا الکترون زیادی برای تزریق داشته باشد. بیس کم‌آلایش و بسیار نازک است (چند دهم میکرومتر) تا الکترون‌ها در آن گم نشوند. کلکتور کم‌آلایش‌تر و بزرگ‌تر است تا ولتاژ معکوس زیاد و گرما را تحمل کند.<br><br>هنوز ولتاژی اعمال نشده؛ حامل‌ها فقط حرکت گرمایی تصادفی دارند و جریان خالصی نیست. (اعداد آلایش نمونه‌اند.)`,"حامل‌های اکثریت: الکترون‌ها در N و حفره‌ها در P"],
+["۲) تعادل: تشکیل ناحیه تخلیه (عایق)",`گام اول – پخش: در محل هر پیوند، غلظت الکترون در سمت N زیاد و در سمت P ناچیز است، پس الکترون‌ها به سمت P پخش می‌شوند؛ حفره‌ها هم به سمت N. آن‌ها در آن سو با حامل مخالف بازترکیب می‌شوند و ناپدید می‌شوند.<br><br>گام دوم – یون‌های برهنه: اتم‌های دهنده و پذیرنده در شبکه بلور ثابت‌اند. وقتی حامل‌هایشان می‌روند، یون‌های جبران‌نشده می‌مانند: دهنده‌های مثبت (+) در سمت N و پذیرنده‌های منفی (−) در سمت P. این ناحیه «ناحیه تخلیه» است: تقریباً بدون حامل آزاد، پس مثل عایق رفتار می‌کند.<br><br>گام سوم – تعادل: بار یون‌ها میدان الکتریکی داخلی (پیکان‌ها، از + به −) می‌سازد که حامل‌ها را به عقب می‌راند. وقتی رانش میدان با پخش برابر شود، جریان خالص صفر می‌شود (سد پتانسیل حدود ۰٫۶–۰٫۷ ولت در سیلیسیم). تخلیه در سمت کم‌آلایش‌تر عمیق‌تر نفوذ می‌کند، چون برای خنثی کردن بار به یون‌های بیشتری (حجم بیشتر) نیاز است.`,"یون‌های ثابت و میدان داخلی را ببین؛ حامل‌ها از ناحیه زرد بیرون رانده شده‌اند"],
+["۳) حالت قطع: ترانزیستور خاموش",`اگر V_BE کمتر از حدود ۰٫۵ ولت (یا منفی) باشد، سد پتانسیل امیتر–بیس بالا می‌ماند و عملاً هیچ الکترونی از آن عبور نمی‌کند. پیوند بیس–کلکتور هم معکوس است.<br><br>با بایاس معکوس، ولتاژ خارجی میدان داخلی را تقویت می‌کند، پس ناحیه تخلیه پهن‌تر می‌شود و حامل‌ها بیشتر عقب می‌روند. فقط جریان نشتی بسیار کوچک (نانوآمپر) از حامل‌های اقلیتِ گرمایی برقرار می‌ماند. ترانزیستور مثل کلید باز است: I_C ≈ ۰.<br><br>این همان وضعیت «خاموش» در کلیدزنی دیجیتال است.`,"هیچ جریانی نیست؛ ناحیه‌های تخلیه پهن‌تر از حالت تعادل‌اند"],
+["۴) مد فعال – گام ۱: تزریق از امیتر",`با اعمال V_BE ≈ +۰٫۷ ولت، میدان خارجی خلاف میدان داخلی پیوند است و سد پتانسیل را پایین می‌آورد؛ ناحیه تخلیه امیتر–بیس باریک می‌شود. اکنون الکترون‌های بسیار زیاد امیتر می‌توانند از سد بگذرند.<br><br>در بیس این الکترون‌ها «حامل اقلیت» هستند (در محیطی پر از حفره). جریان تزریق نمایی است: <bdi dir='ltr'>I ∝ e^(V_BE/V_T)</bdi> با V_T ≈ ۲۶mV؛ هر ≈۶۰mV افزایش ولتاژ، جریان را حدود ۱۰ برابر می‌کند.<br><br>چون امیتر خیلی پرآلایش‌تر از بیس است، تقریباً همه جریان این پیوند را الکترون‌ها می‌سازند و سهم حفره‌های برگشتی از بیس به امیتر ناچیز است (بازده تزریق امیتر).`,"الکترون‌ها از چپ از سد پایین‌آمده امیتر–بیس عبور می‌کنند"],
+["۵) مد فعال – گام ۲: عبور از بیس",`الکترون‌های تزریق‌شده در لبه امیتر بیس پرغلظت‌اند و در لبه کلکتور (که الکترون‌ها را فوراً می‌مکد) غلظتشان تقریباً صفر است. این اختلاف غلظت (گرادیان، رنگ آبی) باعث می‌شود الکترون‌ها با «پخش» (دیفیوژن) از بیس بگذرند؛ مسیرشان تصادفی و زیگزاگی است.<br><br>زمان عبور به پهنای بیس بستگی دارد: <bdi dir='ltr'>τ_F ≈ W_B² / 2D_n</bdi>. هرچه بیس نازک‌تر باشد، الکترون سریع‌تر می‌رسد و احتمال بازترکیب با حفره‌ها کمتر است؛ برای همین بیس را تا حد ممکن نازک می‌سازند.<br><br>پروفایل غلظت تقریباً خطی است و شیب آن جریان کلکتور را تعیین می‌کند. هر بازترکیب را با جرقه زرد می‌بینی؛ تعدادشان کم است.`,"رنگ آبی = غلظت الکترون‌های اضافی در بیس (کم‌شونده به سمت کلکتور)"],
+["۶) مد فعال – گام ۳: جمع‌آوری و جریان‌ها",`وقتی الکترون به لبه ناحیه تخلیه بیس–کلکتور می‌رسد، میدان قوی آن (پیکان‌های رو به چپ، یعنی نیروی رو به راست روی الکترون) آن را مثل سراشیبی به کلکتور می‌کشد. بیشتر الکترون‌ها (معمولاً ≈۹۹٪) به کلکتور می‌رسند: این جریان I_C است و تقریباً به V_CB وابسته نیست.<br><br>فقط کسر کوچکی در بیس با حفره بازترکیب می‌شود. حفره‌های مصرف‌شده باید از پایانه بیس جایگزین شوند؛ حفره‌های قرمزی که از پایین وارد می‌شوند همین جریان I_B هستند. حفره‌هایی که از بیس به امیتر برمی‌گردند هم سهم دیگری از I_B‌اند.<br><br>پس I_E = I_C + I_B و نسبت <bdi dir='ltr'>β = I_C / I_B</bdi> معمولاً بین ۵۰ تا ۳۰۰ است: جریان کوچک بیس، جریان بزرگ کلکتور را کنترل می‌کند، یعنی تقویت.`,"الکترون‌های رسیده به کلکتور = I_C؛ حفره‌های ورودی از پایین = I_B"],
+["۷) خازن تخلیه بیس–امیتر (C_je)",`تا اینجا فقط DC را دیدیم. اما هر ناحیه تخلیه از دو ردیف بار ثابت (+ در یک سو و − در سوی دیگر) با یک لایه تقریباً عایق بین‌شان ساخته شده؛ یعنی دقیقاً یک خازن صفحه‌ای! پهنای تخلیه W فاصله صفحات است: <bdi dir='ltr'>C = εA / W</bdi>.<br><br>وقتی V_BE تغییر می‌کند، ناحیه تخلیه باریک یا پهن می‌شود (قاب زرد در حال نفس‌کشیدن) و بار ذخیره‌شده باید عوض شود؛ یعنی جریان خازنی. چون پیوند بایاس مستقیم است و W کوچک، C_je نسبتاً بزرگ است. فرمول: <bdi dir='ltr'>C_j = C_j0 / (1 − V/φ₀)^m</bdi> با m بین ۰٫۳۳ تا ۰٫۵.`,"ناحیه تخلیه امیتر–بیس با تغییر V_BE باریک و پهن می‌شود"],
+["۸) خازن تخلیه بیس–کلکتور (C_μ) و اثر میلر",`C_μ (همان C_jc یا C_cb) هم خازن ناحیه تخلیه پیوند معکوس است. چون W بزرگ است (مخصوصاً در سمت کم‌آلایش کلکتور)، مقدارش کوچک است (چند فمتو تا چند پیکوفاراد) و با افزایش V_CB کمتر هم می‌شود.<br><br>اما اهمیتش زیاد است چون بین ورودی (بیس) و خروجی (کلکتور) قرار دارد. در تقویت‌کننده امیتر مشترک، ولتاژ کلکتور با بهره A_v خلاف بیس تغییر می‌کند، پس ولتاژ دو سر C_μ حدود (۱+|A_v|) برابر می‌شود و از ورودی مثل خازنی بزرگ‌تر دیده می‌شود: <bdi dir='ltr'>C_in ≈ C_μ(1 + |A_v|)</bdi> (اثر میلر). همین اثر معمولاً مهم‌ترین عامل محدودکننده پهنای باند تقویت‌کننده است.`,"این بار ناحیه تخلیه بیس–کلکتور (سمت راست) نفس می‌کشد"],
+["۹) خازن پخشی (C_d): بار ذخیره‌شده در بیس",`سومین خازن کاملاً متفاوت است و به ناحیه تخلیه ربطی ندارد. در مد فعال، بیس پر از الکترون‌های اضافی در حال عبور است؛ بار آن‌ها Q_B است (ناحیه آبی). اگر V_BE زیاد شود، پروفایل غلظت بالاتر می‌رود و الکترون‌های بیشتری باید در بیس ذخیره شوند؛ اگر کم شود باید تخلیه شوند.<br><br>پس تغییر ولتاژ باید تغییر بار ایجاد کند: <bdi dir='ltr'>C_d = dQ_B/dV_BE = τ_F · g_m</bdi> که g_m = I_C / V_T است. این خازن با I_C متناسب است؛ در جریان‌های زیاد از C_je خیلی بزرگ‌تر می‌شود و در مد فعال معمولاً غالب است. کم کردن τ_F (بیس نازک‌تر) آن را کم می‌کند.`,"بار ذخیره‌شده در بیس (آبی) با ولتاژ بالا و پایین می‌رود"],
+["۱۰) جمع‌بندی: مدار معادل و فرکانس قطع",`در مدل هیبرید‌π، بین بیس و امیتر C_π = C_je + C_d و بین بیس و کلکتور C_μ قرار می‌گیرد (مدار پایین تصویر). در فرکانس بالا این خازن‌ها جریان ورودی را «می‌دزدند» و بهره جریان β کاهش می‌یابد.<br><br>فرکانس گذار f_T فرکانسی است که بهره جریان کوچک‌سیگنال به ۱ می‌رسد: <bdi dir='ltr'>f_T ≈ g_m / [2π (C_π + C_μ)]</bdi>. برای سریع‌تر شدن ترانزیستور: بیس نازک‌تر (τ_F کمتر)، سطح پیوندها کوچک‌تر (C کمتر) و جریان بایاس مناسب.<br><br>خلاصه: الکترون‌ها از امیتر تزریق می‌شوند، با پخش از بیس می‌گذرند، با میدان به کلکتور می‌روند؛ نواحی تخلیه و بار ذخیره‌شده در بیس خازن‌های داخلی ترانزیستورند.`,"هر سه خازن در مدار معادل پایین نشان داده شده‌اند"]];
+const CF=[{T:[0,0,0,0],dp:1},{T:[6,16,16,16],dp:1},{T:[6,22,12,55],b:2},
+{T:[3,6,10,50],f:1,b:1,h:1},{T:[3,6,10,50],f:1,b:1,h:4,gr:1},{T:[3,6,10,50],f:1,b:1,h:2,cur:1},
+{T:[3,6,10,50],f:1,b:1,h:1,k:1,mod:[.5,.1]},{T:[3,6,10,50],f:1,b:1,h:2,k:2,mod:[.1,.5]},
+{T:[3,6,10,50],f:1,b:1,h:4,k:4,gr:1,mod:[.4,.1]},{T:[3,6,10,50],f:1,b:1,h:7,k:7,gr:1,mod:[.4,.4]}];
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=800,H=450,X0=40,X1=300,X2=420,X3=760,Y0=90,Y1=330;
+const dpr=Math.min(window.devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;g.scale(dpr,dpr);
+let sc=0,tm=0,play=true,P=[],F=[],D=[0,0,0,0],last=0,sT=0;
+const R=(a,b)=>a+Math.random()*(b-a),$=i=>document.getElementById(i);
+const mk=(t,x,y,r)=>({t,x,y,r,vx:R(-1,1),vy:R(-1,1)});
+function init(){P=[];F=[];
+ if(!CF[sc].f){for(let i=0;i<26;i++){P.push(mk('e',R(X0+8,X1-8),R(Y0+8,Y1-8),'E'));P.push(mk('e',R(X2+8,X3-8),R(Y0+8,Y1-8),'C'))}
+  for(let i=0;i<20;i++)P.push(mk('h',R(X1+8,X2-8),R(Y0+8,Y1-8)))}
+ else{const d0=D.slice();for(let i=0;i<260;i++)upd(1);D=d0}
+ $('tt').textContent=SC[sc][0];$('bd').innerHTML=SC[sc][1];
+ [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i==sc))}
+function go(n){sc=(n+SC.length)%SC.length;sT=0;init()}
+function upd(k){
+ const T=CF[sc].T.slice(),c=CF[sc];
+ if(c.mod){const s=Math.sin(tm*2.2);T[0]*=1+c.mod[0]*s;T[1]*=1+c.mod[0]*s;T[2]*=1+c.mod[1]*s;T[3]*=1+c.mod[1]*s}
+ for(let i=0;i<4;i++)D[i]+=(T[i]-D[i])*.06*k;
+ if(c.f){
+  if(Math.random()<.3*k){const p=mk('e',X0+6,R(Y0+8,Y1-8));p.vx=1.5;p.f=1;P.push(p)}
+  if(Math.random()<.012*k){const p=mk('h',X1+D[1]+4,R(Y0+10,Y1-10));p.f=2;p.vx=-1.3;p.vy=0;P.push(p)}}
+ const xe=X1-D[0],xb=X1+D[1],xb2=X2-D[2];
+ for(const p of P){
+  if(!p.f){
+   p.vx+=R(-.15,.15)*k;p.vy+=R(-.15,.15)*k;
+   const s=Math.hypot(p.vx,p.vy);if(s>1.2){p.vx*=1.2/s;p.vy*=1.2/s}
+   p.x+=p.vx*k;p.y+=p.vy*k;
+   let a,b;
+   if(p.t=='h'){a=X1+D[1]+3;b=X2-D[2]-3}else if(p.r=='E'){a=X0+4;b=X1-D[0]-3}else{a=X2+D[3]+3;b=X3-4}
+   if(p.x<a){p.x=a;p.vx=Math.abs(p.vx)}if(p.x>b){p.x=b;p.vx=-Math.abs(p.vx)}
+   if(p.y<Y0+4){p.y=Y0+4;p.vy=Math.abs(p.vy)}if(p.y>Y1-4){p.y=Y1-4;p.vy=-Math.abs(p.vy)}
+  }else if(p.f==1){
+   const tv=p.x<xe?1.5:p.x<xb?2.6:p.x<xb2?1:3;
+   p.vx+=(tv-p.vx)*.1*k;p.vy+=R(-.25,.25)*k-p.vy*.05*k;
+   p.x+=p.vx*k;p.y+=p.vy*k;
+   if(p.y<Y0+4){p.y=Y0+4;p.vy=Math.abs(p.vy)}if(p.y>Y1-4){p.y=Y1-4;p.vy=-Math.abs(p.vy)}
+   if(p.x>xb&&p.x<xb2&&Math.random()<.0004*k){p.d=1;F.push({x:p.x,y:p.y,l:1});
+    const h=mk('h',p.x,Y1);h.f=3;h.vx=0;h.vy=-1.3;h.ty=p.y;P.push(h)}
+   if(p.x>X3-4)p.d=1;
+  }else if(p.f==3){p.y+=p.vy*k;if(p.y<=p.ty){p.d=1;F.push({x:p.x,y:p.y,l:1})}}
+  else{p.x+=p.vx*k;p.y+=R(-.3,.3)*k;if(p.x<X1-D[0]-45){p.d=1;F.push({x:p.x,y:p.y,l:1})}}
+ }
+ P=P.filter(p=>!p.d);for(const f of F)f.l-=.03*k;F=F.filter(f=>f.l>0)}
+function cap(x1,x2,y,lb,ly,col){const m=(x1+x2)/2;g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(x1,y);g.lineTo(m-4,y);g.moveTo(m+4,y);g.lineTo(x2,y);g.moveTo(m-4,y-9);g.lineTo(m-4,y+9);g.moveTo(m+4,y-9);g.lineTo(m+4,y+9);g.stroke();g.fillStyle=col;g.font='bold 13px system-ui';g.fillText(lb,m,ly)}
+function arrow(a,b,y){g.beginPath();g.moveTo(a,y);g.lineTo(b,y);const d=b>a?-1:1;g.moveTo(b,y);g.lineTo(b+5*d,y-4);g.moveTo(b,y);g.lineTo(b+5*d,y+4);g.stroke()}
+function draw(){
+ const cs=getComputedStyle(document.documentElement),fg=cs.getPropertyValue('--fg'),mu=cs.getPropertyValue('--mut'),ac=cs.getPropertyValue('--acc');
+ g.clearRect(0,0,W,H);g.textAlign='center';g.lineWidth=1.5;
+ const xe=X1-D[0],xb=X1+D[1],xb2=X2-D[2],xc=X2+D[3];
+ g.fillStyle='rgba(43,95,217,.22)';g.fillRect(X0,Y0,X1-X0,Y1-Y0);g.fillRect(X2,Y0,X3-X2,Y1-Y0);
+ g.fillStyle='rgba(217,80,58,.22)';g.fillRect(X1,Y0,X2-X1,Y1-Y0);
+ if(CF[sc].gr){const gr=g.createLinearGradient(xb,0,xb2,0);gr.addColorStop(0,'rgba(91,140,255,.65)');gr.addColorStop(1,'rgba(91,140,255,0)');g.fillStyle=gr;g.fillRect(xb,Y0,xb2-xb,Y1-Y0)}
+ g.fillStyle='rgba(255,194,71,.2)';g.fillRect(xe,Y0,xb-xe,Y1-Y0);g.fillRect(xb2,Y0,xc-xb2,Y1-Y0);
+ g.strokeStyle=mu;g.strokeRect(X0,Y0,X3-X0,Y1-Y0);
+ g.font='11px system-ui';g.fillStyle=ac;
+ const ions=(a,b,s)=>{if(b-a<6)return;for(let x=a+5;x<b-2;x+=9)for(let y=Y0+16;y<Y1;y+=30)g.fillText(s,x,y+4)};
+ ions(xe,X1,'+');ions(X1,xb,'−');ions(xb2,X2,'−');ions(X2,xc,'+');
+ g.strokeStyle=ac;
+ if(sc>=1)for(const y of [Y0+60,Y0+120,Y0+180,Y0+230]){if(xb-xe>10)arrow(xe+3,xb-3,y);if(xc-xb2>10)arrow(xc-3,xb2+3,y)}
+ for(const p of P){g.beginPath();g.arc(p.x,p.y,4,0,7);
+  if(p.t=='e'){g.fillStyle='#5b8cff';g.fill()}else{g.strokeStyle='#ff7a5c';g.lineWidth=2;g.stroke();g.lineWidth=1.5}}
+ for(const f of F){g.strokeStyle='rgba(255,230,120,'+f.l+')';g.lineWidth=2;g.beginPath();g.arc(f.x,f.y,4+(1-f.l)*14,0,7);g.stroke()}
+ g.lineWidth=1.5;g.fillStyle=fg;g.font='bold 14px system-ui';
+ g.fillText('امیتر N⁺',170,Y0+22);g.fillText('بیس P',360,Y0+22);g.fillText('کلکتور N',590,Y0+22);if(CF[sc].dp){g.font='11px system-ui';g.fillStyle=mu;g.fillText('N_D ≈ 10¹⁹',170,Y0+40);g.fillText('N_A ≈ 10¹⁷',360,Y0+40);g.fillText('N_D ≈ 10¹⁵',590,Y0+40)}g.font='14px system-ui';g.fillStyle=ac;g.fillText(SC[sc][2],400,26);
+ g.fillStyle='#888';g.fillRect(80,Y1,180,8);g.fillRect(330,Y1,60,8);g.fillRect(500,Y1,180,8);
+ g.strokeStyle=mu;g.beginPath();for(const x of [170,360,590]){g.moveTo(x,Y1+8);g.lineTo(x,410)}g.stroke();
+ g.fillStyle=fg;g.font='bold 15px system-ui';g.fillText('E',170,432);g.fillText('B',360,432);g.fillText('C',590,432);
+ const c=CF[sc];g.font='13px system-ui';
+ if(c.b==1){g.fillStyle='#4ecb8d';g.fillText('بایاس مستقیم  V_BE ≈ +۰٫۷V',200,Y0-44);g.fillStyle='#ff9d5c';g.fillText('بایاس معکوس  V_CB > 0',580,Y0-44)}
+ if(c.b==2){g.fillStyle='#ff9d5c';g.fillText('هر دو پیوند معکوس‌اند (V_BE < ۰٫۵V)',400,Y0-44)}
+ if(c.cur){g.fillStyle=fg;g.font='bold 14px system-ui';g.fillText('I_E = I_C + I_B      β = I_C / I_B',400,Y0-14);g.fillText('I_C ←',715,Y1-8);g.fillText('I_B ↑',360,Y1-14)}
+ const pl=.5+.5*Math.sin(tm*4);g.strokeStyle=ac;g.lineWidth=1+pl*2;
+ if(c.h&1)g.strokeRect(xe,Y0,xb-xe,Y1-Y0);if(c.h&2)g.strokeRect(xb2,Y0,xc-xb2,Y1-Y0);if(c.h&4)g.strokeRect(xb+1,Y0+1,xb2-xb-2,Y1-Y0-2);
+ g.lineWidth=1.5;g.fillStyle=ac;g.font='bold 14px system-ui';
+ if(c.k&1)g.fillText('C_je',X1-6,Y0-14);if(c.k&2)g.fillText('C_μ',X2+14,Y0-14);
+ if(c.gr){g.fillStyle=fg;g.font='11px system-ui';g.fillText('Q_B',360,Y1-14)}
+ if(c.k&1)cap(170,360,372,'C_je',362,'#ffc247');if(c.k&4)cap(170,360,402,'C_d',424,'#5b8cff');if(c.k&2)cap(360,590,387,'C_μ',377,'#ffc247');
+}
+function frame(t){const dt=Math.min(50,t-last||16);last=t;const k=dt/16.7;
+ if(play){tm+=dt/1000;sT+=dt/1000;upd(k);if(sT>45)go(sc+1)}
+ $('pg').style.width=Math.min(100,sT/45*100)+'%';draw();requestAnimationFrame(frame)}
+for(let i=0;i<SC.length;i++){const d=document.createElement('span');d.className='dot';d.onclick=()=>go(i);$('dots').appendChild(d)}
+$('nx').onclick=()=>go(sc-1);$('pv').onclick=()=>go(sc+1);
+$('pl').onclick=()=>{play=!play;$('pl').textContent=play?'⏸ توقف':'▶ پخش'};
+init();requestAnimationFrame(frame);
+</script></body></html>

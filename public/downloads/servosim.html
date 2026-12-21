@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>انیمیشن حسگرهای سرووکنترل</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap">
+<style>
+:root{--bg:#f4f7fb;--fg:#10223b;--mu:#5b6b80;--ac:#0a7fd1;--or:#d9780f;--card:#fff;--bd:#c9d6e6;--gr:#1a9b5a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1a33;--fg:#e6f1ff;--mu:#8fa6c4;--ac:#37d0ff;--or:#ffb347;--card:#102548;--bd:#24407a;--gr:#4be39a}}
+:root[data-theme="dark"]{--bg:#0a1a33;--fg:#e6f1ff;--mu:#8fa6c4;--ac:#37d0ff;--or:#ffb347;--card:#102548;--bd:#24407a;--gr:#4be39a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+.w{max-width:620px;margin:auto;padding:12px}
+h1{font-size:18px;margin:6px 0 10px}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+#tabs button{flex:none;font:inherit;font-size:13px;padding:6px 12px;border-radius:18px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+#tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:8px}
+svg{width:100%;height:auto;display:block;direction:rtl}
+.t{fill:var(--fg);font-size:12px;font-family:inherit}.m{fill:var(--mu)}
+.s{stroke:var(--fg);stroke-width:1.5}.sa{stroke:var(--ac);stroke-width:2;fill:none}.so{stroke:var(--or);stroke-width:2.5;fill:none}
+.rg{stroke:var(--bd);stroke-width:14;fill:none}.nf{fill:none}
+.fb{fill:var(--card)}.fa{fill:var(--ac)}.fo{fill:var(--or)}.dk{fill:var(--bd)}.sl{fill:var(--ac);opacity:.4}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:6px}
+.ctl input{flex:1;direction:ltr}
+.ctl button,.cb{font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:#fff}
+#ro{font-size:14px;margin-top:6px}#ro b{color:var(--ac)}
+#tx{font-size:13px;color:var(--mu)}
+.cc label{display:block;font-size:13px;margin:4px 0}
+.cc input{width:90px;font:inherit;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);direction:ltr;margin-inline-start:6px}
+.cc .o{font-weight:700;color:var(--ac);margin-top:6px}
+#st{--fg:#e6f1ff;--mu:#8fa6c4;--ac:#37d0ff;--or:#ffb347;--card:#102548;--bd:#24407a;background:#0a1a33;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>انیمیشن سنجش و فیدبک در سرووها</h1>
+<div id="tabs"></div>
+<div id="sc">
+<div class="card"><svg id="st" viewBox="0 0 360 310"><defs>
+<linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef6"/><stop offset=".5" stop-color="#8b98a9"/><stop offset="1" stop-color="#4b5666"/></linearGradient>
+<linearGradient id="cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf8a"/><stop offset=".6" stop-color="#c8691e"/><stop offset="1" stop-color="#7a3a0e"/></linearGradient>
+<radialGradient id="kn" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7a8290"/><stop offset="1" stop-color="#14181f"/></radialGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+</defs><g id="gg"></g></svg>
+<div class="ctl"><button id="pb">⏸ توقف</button><input id="sl" type="range"><span id="sv" class="t" style="min-width:52px;text-align:center"></span></div>
+<div id="ro"></div></div>
+<div class="card" id="tx"></div>
+</div>
+<div id="calc" style="display:none"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),f=(n,d=1)=>(+n).toFixed(d),m=(x,p)=>((x%p)+p)%p,wr=d=>m(d+180,360)-180,rd=a=>a*Math.PI/180;
+const P=(cx,cy,r,a)=>[cx+r*Math.sin(rd(a)),cy-r*Math.cos(rd(a))];
+function arc(cx,cy,r1,r2,a1,a2){const[x1,y1]=P(cx,cy,r2,a1),[x2,y2]=P(cx,cy,r2,a2),[x3,y3]=P(cx,cy,r1,a2),[x4,y4]=P(cx,cy,r1,a1),l=a2-a1>180?1:0;return`M${x1} ${y1}A${r2} ${r2} 0 ${l} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${l} 0 ${x4} ${y4}Z`}
+const T=(x,y,s,c='t')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="middle">${s}</text>`;
+const dial=(cx,cy,r,a,tk)=>{let s=`<circle cx="${cx}" cy="${cy}" r="${r+6}" fill="url(#mt)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#f2f5f9"/>`;
+tk.forEach(([g,l])=>{const[x1,y1]=P(cx,cy,r-3,g),[x2,y2]=P(cx,cy,r-11,g),[tx,ty]=P(cx,cy,r-21,g);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#222" stroke-width="2"/><text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="11" fill="#222">${l}</text>`});
+const[nx,ny]=P(cx,cy,r-6,a);return s+`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#d62d20" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="5" fill="#333"/>`};
+const pc=n=>n.toString(2).replace(/0/g,'').length,clamp=x=>Math.min(360,Math.max(0,x));
+const S=[
+{n:'پتانسیومتر',min:0,max:300,st:1,u:'°',
+tx:'با چرخاندن دستگیره، Wiper روی مسیر مقاومتی می‌لغزد و مقاومت کل (۱۰ کیلواهم) بین دو بخش تقسیم می‌شود: بخش بالا (بین Vin و Wiper) و بخش پایین (بین Wiper و GND). Vout = Vin × θ/θmax. نتیجه: عقربهٔ ولت‌متر حرکت می‌کند و لامپ روشن‌تر می‌شود. در واقعیت با سایش مسیر، این ولتاژ نویزی می‌شود.',
+draw(v){const a=v-150,vo=10*v/300,rd2=10*v/300,[wx,wy]=P(95,110,41,a);
+let s=`<circle cx="95" cy="110" r="64" fill="url(#mt)" stroke="#2a313c" stroke-width="2"/><circle cx="95" cy="110" r="54" fill="#1b212b"/><path d="${arc(95,110,34,48,-150,150)}" fill="#6b4a2b"/>`;
+for(let k=-150;k<=150;k+=4){const[x1,y1]=P(95,110,34,k),[x2,y2]=P(95,110,48,k);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3a2714"/>`}
+if(v>1)s+=`<path d="${arc(95,110,34,48,-150,a)}" fill="#d9780f" opacity=".8"/>`;
+s+=`<line x1="95" y1="110" x2="${wx}" y2="${wy}" stroke="#ffd36b" stroke-width="3.5"/><circle cx="${wx}" cy="${wy}" r="4" fill="#fff3c0"/><g transform="rotate(${a} 95 110)"><circle cx="95" cy="110" r="27" fill="url(#kn)" stroke="#000"/>`;
+for(let k=0;k<16;k++){const[x1,y1]=P(95,110,22,k*22.5),[x2,y2]=P(95,110,27,k*22.5);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="2"/>`}
+s+=`<line x1="95" y1="110" x2="95" y2="88" stroke="#fff" stroke-width="3"/></g>`;
+[65,95,125].forEach(x=>s+=`<rect x="${x-4}" y="172" width="8" height="16" fill="url(#cu)"/>`);
+s+=T(62,204,'Vin 10V')+T(128,204,'GND')+`<path d="M95 188V240H268V226M195 240V104H215" class="sa" stroke-width="2"/>`;
+s+=dial(268,104,46,-60+12*vo,[0,2,4,6,8,10].map(k=>[-60+12*k,k]))+`<text x="268" y="132" text-anchor="middle" font-size="12" fill="#222">V</text>`;
+s+=`<circle cx="268" cy="196" r="44" fill="url(#gl)" opacity="${vo/10}"/><circle cx="268" cy="196" r="18" fill="#ffe9a0" fill-opacity="${.08+.92*vo/10}" stroke="#9fb0c6" stroke-width="2"/><path d="M261 205q7-14 14 0" stroke="#ff9a3c" fill="none" stroke-width="1.5"/><rect x="258" y="214" width="20" height="11" fill="url(#mt)"/>`;
+s+=`<rect x="30" y="254" width="300" height="14" rx="4" fill="#0b1220" stroke="#7d8da3"/><rect x="30" y="254" width="${300*(1-v/300)}" height="14" rx="4" fill="#ffb347"/><rect x="${30+300*(1-v/300)}" y="254" width="${300*v/300}" height="14" rx="4" fill="#37d0ff"/>`;
+s+=T(90,288,'R بالا = '+f(10-rd2,2)+' kΩ')+T(270,288,'R پایین = '+f(rd2,2)+' kΩ');
+return[s,`θ=<b>${f(v,0)}°</b> → Vout = 10×(${f(v,0)}/300) = <b>${f(vo,2)} V</b> · روشنایی لامپ ≈ <b>${f(vo*10,0)}%</b> · تقسیم مقاومت: بالا ${f(10-rd2,2)}k / پایین ${f(rd2,2)}k`]}},
+{n:'انکودر نوری',min:0,max:360,st:.5,H:[],lv:-1,dir:'',u:'°',
+tx:'LED از یک سو نور می‌تابد؛ دیسک شیشه‌ای شیاردار (۳۶ شیار) روی شفت می‌چرخد و نور را قطع و وصل می‌کند. فتودیودها موج مربعی A و B (با ۹۰° اختلاف فاز) می‌سازند. شمارنده با هر پالس یک واحد اضافه می‌کند و زاویه = شمارش ÷ ۳۶ × ۳۶۰. اگر جهت چرخش برعکس شود، ترتیب لبه‌های A و B عوض می‌شود.',
+draw(v){const cx=120,cy=128;let s=`<circle cx="${cx}" cy="${cy}" r="84" fill="#0b1220" stroke="#7d8da3" stroke-width="2"/><g transform="rotate(${v} ${cx} ${cy})">`;
+for(let i=0;i<36;i++)s+=`<path d="${arc(cx,cy,54,76,i*10,i*10+5)}" fill="#bfeaff" opacity=".8"/>`;
+s+=`<circle cx="${cx}" cy="${cy}" r="22" fill="url(#kn)"/><circle cx="${cx}" cy="${cy}" r="8" fill="url(#mt)"/><line x1="${cx}" y1="${cy-22}" x2="${cx}" y2="${cy-50}" stroke="#ffb347" stroke-width="2"/></g>`;
+const A=m(-v,10)<5,B=m(2.5-v,10)<5,[bx,by]=P(cx,cy,65,92.5),c=Math.floor(v/10);
+if(v!==this.lv){if(this.lv>=0)this.dir=v>this.lv?'ساعتگرد':'پادساعتگرد';this.H.push([+A,+B]);if(this.H.length>110)this.H.shift();this.lv=v}
+s+=`<polygon points="${cx-5},26 ${cx+5},26 ${cx+9},58 ${cx-9},58" fill="#ffe9a0" opacity="${A?.6:.1}"/><circle cx="${cx}" cy="20" r="7" fill="#ffb347"/>${T(cx+34,24,'LED','t m')}<circle cx="${cx}" cy="65" r="9" fill="${A?'#fff3c0':'#1b212b'}" stroke="#9fb0c6" stroke-width="2"/><circle cx="${bx}" cy="${by}" r="9" fill="${B?'#fff3c0':'#1b212b'}" stroke="#9fb0c6" stroke-width="2"/>${T(cx,90,'A')}${T(bx-17,by+4,'B')}`;
+s+=`<text x="288" y="20" text-anchor="middle" class="t m">شمارندهٔ پالس</text><rect x="232" y="26" width="112" height="38" rx="5" fill="#06140c" stroke="#3a4a60"/><text x="288" y="55" text-anchor="middle" fill="#4be39a" font-size="24" font-family="monospace">${c}</text>`;
+s+=dial(288,128,40,c*10,[[0,'0'],[90,'90'],[180,'180'],[270,'270']])+T(288,190,'θ = '+c*10+'°');
+const pl=(k,b,cl)=>`<polyline class="${cl}" points="${this.H.map((h,i)=>`${28+i*2.85},${b-h[k]*22}`).join(' ')}"/>`;
+s+=pl(0,252,'sa')+pl(1,298,'so')+T(14,244,'A')+T(14,290,'B');
+return[s,`شمارش = <b>${c}</b> پالس از N=36 → θ = ${c}/36×360 = <b>${c*10}°</b> · جهت: <b>${this.dir||'—'}</b> · A=${+A} B=${+B}`]}},
+{n:'انکودر مطلق (کد گری)',min:0,max:359,st:.5,pi:0,cg:0,cb:0,u:'°',
+tx:'دیسک چند حلقه دارد: بخش زرد = رسانا (۱) و بخش تیره = عایق (۰). برس‌ها کد سکتور زیرشان را می‌خوانند و LEDها روشن می‌شوند. هنگام عبور از مرز سکتورها در کد گری فقط ۱ بیت عوض می‌شود، اما در باینری ممکن است چند بیت هم‌زمان عوض شود (مثلاً 0111→1000 چهار بیت) و خوانش اشتباه بدهد. این انکودر بعد از قطع برق هم موقعیت را نگه می‌دارد.',
+draw(v){const cx=115,cy=128,i=Math.floor(v/22.5)%16,g=i^(i>>1);
+if(i!==this.pi){this.cg=pc(g^(this.pi^(this.pi>>1)));this.cb=pc(i^this.pi);this.pi=i}
+let s=`<circle cx="${cx}" cy="${cy}" r="82" fill="#0b1220" stroke="#7d8da3" stroke-width="2"/>`;
+for(let j=0;j<4;j++)for(let k=0;k<16;k++){const b=((k^(k>>1))>>(3-j))&1;s+=`<path d="${arc(cx,cy,20+j*14,32+j*14,k*22.5+.6,(k+1)*22.5-.6)}" fill="${b?'#d9a441':'#1a2230'}" opacity="${k==i?1:.55}"/>`}
+const[x,y]=P(cx,cy,84,v);s+=`<circle cx="${cx}" cy="${cy}" r="14" fill="url(#kn)"/><line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#ffb347" stroke-width="3"/>`;
+for(let j=0;j<4;j++){const[dx,dy]=P(cx,cy,26+j*14,v),on=(g>>(3-j))&1;s+=`<circle cx="${dx}" cy="${dy}" r="4.5" fill="${on?'#fff3c0':'#333'}" stroke="#fff"/>`}
+s+=T(250,26,'Gray')+T(312,26,'Binary');
+for(let j=0;j<4;j++){const gb=(g>>(3-j))&1,bb=(i>>(3-j))&1,yy=52+j*30;
+s+=`<circle cx="250" cy="${yy}" r="16" fill="#4be39a" opacity="${gb?.35:0}"/><circle cx="250" cy="${yy}" r="10" fill="${gb?'#4be39a':'#12331f'}" stroke="#9fb0c6"/>${T(226,yy+4,'G'+(3-j),'t m')}<circle cx="312" cy="${yy}" r="16" fill="#37d0ff" opacity="${bb?.35:0}"/><circle cx="312" cy="${yy}" r="10" fill="${bb?'#37d0ff':'#0e2a3a'}" stroke="#9fb0c6"/>`}
+s+=`<rect x="206" y="176" width="140" height="44" rx="6" class="nf s"/>${T(276,194,'تغییر بیت در آخرین مرز')}<text x="250" y="213" text-anchor="middle" font-size="14" fill="#4be39a">گری: ${this.cg}</text><text x="312" y="213" text-anchor="middle" font-size="14" fill="${this.cb>1?'#ff6b6b':'#37d0ff'}">باینری: ${this.cb}</text>`;
+s+=T(180,262,'سکتور '+i+' از ۱۶','t m')+T(180,288,'θ = '+f(i*22.5,1)+'°');
+return[s,`کد گری = <b>${g.toString(2).padStart(4,'0')}</b> → باینری = <b>${i.toString(2).padStart(4,'0')}</b> = سکتور ${i} → θ = ${i} × 22.5 = <b>${f(i*22.5,1)}°</b>`]}},
+{n:'LVDT',min:-6,max:6,st:.1,u:'mm',
+tx:'میلهٔ هسته به قطعهٔ متحرک وصل است. سیم‌پیچ اولیه با AC تحریک می‌شود و هسته شار را به دو ثانویه (با اتصال معکوس) می‌رساند. وسط: دو ولتاژ برابرند و خروجی صفر (Null). هسته به یک سو: دامنه زیاد می‌شود و هم‌فاز با ورودی است. به سوی مخالف: همان دامنه ولی فاز ۱۸۰° معکوس. دمدولاتور حساس به فاز، از آن یک ولتاژ DC علامت‌دار می‌سازد (V ≈ 0.4 V/mm × x).',
+draw(v,t){const cx=180+v*10,ov=(a,b)=>Math.max(0,Math.min(cx+40,b)-Math.max(cx-40,a))/80;
+let s=`<rect x="40" y="48" width="280" height="74" rx="10" fill="url(#mt)" stroke="#222"/><rect x="56" y="60" width="248" height="50" rx="6" fill="#121a28"/>`;
+for(let x=152;x<=208;x+=4)s+=`<line x1="${x}" y1="62" x2="${x}" y2="108" stroke="#5ab6ff" stroke-width="3"/>`;
+for(let x=100;x<=176;x+=4)s+=`<line x1="${x}" y1="64" x2="${x}" y2="106" stroke="#e08a3c" stroke-width="3" opacity="${.25+.75*ov(100,178)}"/>`;
+for(let x=184;x<=260;x+=4)s+=`<line x1="${x}" y1="64" x2="${x}" y2="106" stroke="#e08a3c" stroke-width="3" opacity="${.25+.75*ov(182,260)}"/>`;
+s+=`<rect x="${cx+40}" y="83" width="${334-cx-40}" height="4" fill="#bfc9d6"/><rect x="${cx-40}" y="78" width="80" height="14" rx="3" fill="url(#mt)" stroke="#222"/>${T(180,40,'سیم‌پیچ اولیه (AC) در وسط','t m')}${T(138,138,'ثانویه ۱','t m')}${T(222,138,'ثانویه ۲','t m')}`;
+s+=`<line x1="60" y1="150" x2="300" y2="150" stroke="#9fb0c6"/>`;
+for(let k=-6;k<=6;k++)s+=`<line x1="${180+k*10}" y1="${k%3?146:142}" x2="${180+k*10}" y2="154" stroke="#9fb0c6"/>`+(k%3?'':T(180+k*10,168,k,'t m'));
+s+=`<path d="M${cx} 154l-5 9h10z" fill="#ffb347"/>`;
+let r='',o='';for(let x=20;x<=192;x+=3){const ph=(x-20)*.14-t*6;r+=`${x},${235-26*Math.sin(ph)} `;o+=`${x},${235-26*v/6*Math.sin(ph)} `}
+s+=`<rect x="16" y="180" width="180" height="110" rx="8" fill="#06140c" stroke="#3a4a60"/>`;
+for(let k=0;k<5;k++)s+=`<line x1="16" y1="${180+k*27.5}" x2="196" y2="${180+k*27.5}" stroke="#12361f"/>`;
+s+=`<polyline class="nf" stroke="#8fa6c4" stroke-width="1.5" stroke-dasharray="3 3" points="${r}"/><polyline class="nf" stroke="#4be39a" stroke-width="2.5" points="${o}"/>${T(106,200,'خروجی (سبز) / ورودی (خط‌چین)','t m')}`;
+const vo=.4*v;
+s+=T(277,186,'خروجی دمدولاتور (DC)')+`<rect x="214" y="200" width="126" height="18" rx="4" fill="#0b1220" stroke="#7d8da3"/><rect x="${vo>=0?277:277+vo*26.25}" y="200" width="${Math.abs(vo)*26.25}" height="18" fill="${vo>=0?'#4be39a':'#ff6b6b'}"/><line x1="277" y1="196" x2="277" y2="222" stroke="#fff"/><text x="277" y="256" text-anchor="middle" font-size="22" font-weight="700" fill="${vo>=0?'#4be39a':'#ff6b6b'}">${vo>0?'+':''}${f(vo,2)} V</text>${T(277,280,Math.abs(v)<.05?'Null — خروجی صفر':v>0?'فاز 0° (هم‌فاز)':'فاز 180° (معکوس)')}`;
+return[s,`x = <b>${f(v,1)} mm</b> → دامنهٔ AC = <b>${f(Math.abs(vo),2)} V</b> · فاز = <b>${Math.abs(v)<.05?'—':v>0?'0°':'180°'}</b> · خروجی DC پس از دمدولاسیون = <b>${f(vo,2)} V</b>`]}},
+{n:'سینکرو AC',min:0,max:360,st:1,rec:0,u:'°',
+tx:'فرمان (دستهٔ خلبان) روتور CX را می‌چرخاند. روتور با AC تغذیه می‌شود و در سه استاتور ولتاژهایی ∝ cos می‌سازد (خطوط متحرک؛ ضخامت = دامنه). این سه ولتاژ به CT می‌رسد. اگر CT هم‌زاویه نباشد، خطای e = Em·sin(θ−θCT) تقویت می‌شود و موتور CT و سطح کنترل دم را می‌چرخاند تا خطا به صفر (Null) برسد.',
+draw(v,t){const th=v;this.rec=clamp(this.rec+wr(v-this.rec)*.05);const ct=this.rec,d=wr(th-ct),e=Math.sin(rd(th-ct)),defl=(ct-180)/180*30;
+let s=`<circle cx="62" cy="72" r="36" fill="url(#kn)" stroke="#000" stroke-width="2"/>`;
+for(let k=0;k<3;k++){const[x,y]=P(62,72,34,th+k*120);s+=`<line x1="62" y1="72" x2="${x}" y2="${y}" stroke="#9fb0c6" stroke-width="4"/>`}
+const[ix,iy]=P(62,72,34,th);s+=`<circle cx="${ix}" cy="${iy}" r="5" fill="#ffb347"/>${T(62,124,'فرمان (ورودی)')}`;
+s+=`<rect x="190" y="60" width="160" height="26" rx="13" fill="#53627a"/><path d="M300 62L322 30H342L336 62Z" fill="#64748f"/><rect x="250" y="69" width="34" height="8" fill="url(#mt)"/><rect x="284" y="69" width="40" height="8" fill="#ffb347" transform="rotate(${defl} 284 73)"/>${T(270,112,'سطح کنترل دم ('+f(defl,0)+'°)')}`;
+const un=(cx,ang,l)=>{let q=`<circle cx="${cx}" cy="170" r="28" fill="#1b212b" stroke="#9fb0c6" stroke-width="2"/>`;[0,120,240].forEach(a=>{const[x,y]=P(cx,170,28,a);q+=`<circle cx="${x}" cy="${y}" r="4" fill="#37d0ff"/>`});const[rx,ry]=P(cx,170,22,ang);return q+`<line x1="${cx}" y1="170" x2="${rx}" y2="${ry}" stroke="#ffb347" stroke-width="4"/><circle cx="${cx}" cy="170" r="4" fill="#fff"/>${T(cx,214,l)}${T(cx,137,'AC','t m')}`};
+s+=un(62,th,'CX')+un(298,ct,'CT');
+[0,120,240].forEach((a,i)=>{const c=Math.cos(rd(th-a)),y=154+i*16;s+=`<line x1="96" y1="${y}" x2="264" y2="${y}" stroke="#37d0ff" stroke-width="${1+4*Math.abs(c)}" opacity="${.3+.7*Math.abs(c)}" stroke-dasharray="6 6" stroke-dashoffset="${-t*30*Math.sign(c)}"/>${T(180,y-4,'S'+(i+1)+'  '+f(c,2),'t m')}`});
+s+=`<rect x="80" y="236" width="200" height="16" fill="#0b1220" stroke="#7d8da3"/><rect x="${e>=0?180:180+e*100}" y="236" width="${Math.abs(e)*100}" height="16" fill="#ffb347"/><line x1="180" y1="232" x2="180" y2="256" stroke="#fff"/>${T(180,274,'ولتاژ خطا e = Em·sin(θ−θCT) = '+f(e,2)+' Em')}${T(180,296,Math.abs(e)<.03?'Null ✓ — موتور ایستاده':'موتور: '+(d>0?'ساعتگرد':'پادساعتگرد'),'t m')}`;
+return[s,`θCX = <b>${f(th,0)}°</b> · θCT = <b>${f(ct,0)}°</b> · خطا = <b>${f(e,2)} Em</b> · تغییر سطح کنترل: <b>${f(defl,0)}°</b>`]}},
+{n:'سینکرو DC',min:0,max:360,st:1,rec:0,u:'°',
+tx:'مثال واقعی: گیج سوخت. شناور مخزن، کنتاکت لغزان فرستنده (مقاومت حلقوی با سه انشعاب S1,S2,S3) را می‌چرخاند. ولتاژ DC سه انشعاب با زاویه عوض می‌شود و میدان استاتور گیرنده را می‌چرخاند؛ آهنربای دائم گیج هم‌جهت می‌شود. توجه: «سینکرو DC» سروموتور DC نیست. دقت کم و فقط برای نشان‌دهنده‌ها.',
+draw(v){this.rec=clamp(this.rec+wr(v-this.rec)*.07);const be=-40+80*v/360,pvx=150,pvy=84,ex=pvx-80*Math.cos(rd(be)),ey=pvy+80*Math.sin(rd(be)),fr=(144-ey)/120;
+let s=`<rect x="26" y="${ey}" width="114" height="${144-ey}" fill="#ffb347" opacity=".35"/><rect x="24" y="24" width="118" height="120" rx="6" class="nf" stroke="#9fb0c6" stroke-width="2"/><line x1="26" y1="${ey}" x2="140" y2="${ey}" stroke="#ffb347" stroke-width="2"/><line x1="${pvx}" y1="${pvy}" x2="${ex}" y2="${ey}" stroke="#cfd8e6" stroke-width="3"/><circle cx="${ex}" cy="${ey}" r="9" fill="#ffd36b" stroke="#fff"/><circle cx="${pvx}" cy="${pvy}" r="5" fill="url(#mt)"/>${T(83,160,'مخزن سوخت و شناور')}`;
+const fa=-60+120*(1-this.rec/360);
+s+=dial(268,86,52,fa,[[-60,'E'],[0,'½'],[60,'F']])+T(268,166,'گیج سوخت (گیرنده)');
+const cx=64,cy=246,r=34,[px,py]=P(cx,cy,r,v),[nx,ny]=P(cx,cy,r,v+180),vs=[0,120,240].map(a=>10*(1-Math.abs(wr(a-v))/180));
+s+=`<circle cx="${cx}" cy="${cy}" r="${r}" class="nf" stroke="#8a5c33" stroke-width="9"/>`;
+[0,120,240].forEach((a,i)=>{const[x,y]=P(cx,cy,r,a),[lx,ly]=P(cx,cy,r+18,a);s+=`<circle cx="${x}" cy="${y}" r="5" fill="#37d0ff"/>${T(lx,ly+4,'S'+(i+1))}`});
+s+=`<line x1="${px}" y1="${py}" x2="${nx}" y2="${ny}" class="so" stroke-dasharray="4 4"/><circle cx="${px}" cy="${py}" r="7" fill="#ffb347"/><circle cx="${nx}" cy="${ny}" r="7" fill="#0b1220" stroke="#ffb347" stroke-width="2"/>${T(px,py+4,'+','t')}${T(nx,ny+4,'−','t')}`;
+vs.forEach((q,i)=>{const x=146+i*70,h=q*4;s+=`<rect x="${x}" y="252" width="36" height="40" fill="#0b1220" stroke="#7d8da3"/><rect x="${x}" y="${292-h}" width="36" height="${h}" fill="#37d0ff"/>${T(x+18,306,'S'+(i+1)+' : '+f(q,1)+'V')}`});
+return[s,`زاویهٔ شناور/کنتاکت = <b>${f(v,0)}°</b> → سطح سوخت ≈ <b>${f(fr*100,0)}%</b> · ولتاژ انشعاب‌ها: S1=<b>${f(vs[0],1)}</b> S2=<b>${f(vs[1],1)}</b> S3=<b>${f(vs[2],1)}</b> V`]}}
+];
+const C=[['پتانسیومتر: ولتاژ از زاویه',[['Vin (V)',10],['θmax (°)',300],['θ (°)',120]],a=>`Vout = Vin·θ/θmax = ${f(a[0]*a[2]/a[1],2)} V`],
+['پتانسیومتر: زاویه از ولتاژ',[['Vin (V)',10],['θmax (°)',300],['Vout (V)',4]],a=>`θ = Vout/Vin·θmax = ${f(a[2]/a[0]*a[1],1)}°`],
+['انکودر افزایشی',[['N (پالس بر دور)',1000],['پالس شمرده‌شده',100]],a=>`θ = پالس/N × 360 = ${f(a[1]/a[0]*360,2)}° ، رزولوشن = 360/N = ${f(360/a[0],3)}°`],
+['انکودر مطلق گری',[['تعداد بیت n',4],['کد گری (۰ و ۱)','0110']],a=>{const g=parseInt(a[1],2)||0;let b=g;for(let s=g>>1;s;s>>=1)b^=s;return`باینری = ${b.toString(2)} (=${b}) ، θ = ${f(b*360/2**a[0],2)}° ، رزولوشن = ${f(360/2**a[0],3)}°`}],
+['LVDT',[['x (mm)',5],['حساسیت (V/mm)',0.4]],a=>`دامنه = ${f(Math.abs(a[0]*a[1]),2)} V ، فاز = ${a[0]<0?'180° (معکوس)':'0°'}`],
+['سینکرو AC',[['θ فرستنده (°)',40],['θ CT (°)',10]],a=>`ولتاژ نسبی S1,S2,S3 = ${[0,120,240].map(x=>f(Math.cos(rd(a[0]-x)),2)).join(' , ')} ؛ خطا = sin(Δθ) = ${f(Math.sin(rd(a[0]-a[1])),3)}`]];
+const calc=$('calc');calc.innerHTML=C.map((c,k)=>`<div class="card cc" data-k="${k}"><b>${c[0]}</b>${c[1].map(x=>`<label>${x[0]}<input inputmode="decimal" value="${x[1]}"></label>`).join('')}<div class="o"></div></div>`).join('');
+function rc(el){const k=el.dataset.k,a=[...el.querySelectorAll('input')].map(i=>isNaN(+i.value)?i.value:+i.value);let o;try{o=C[k][2](a)}catch(e){o='—'}el.querySelector('.o').textContent=o}
+calc.querySelectorAll('.cc').forEach(el=>{rc(el);el.oninput=()=>rc(el)});
+let cur=0,v=0,auto=true,t=0,last=0;const sl=$('sl'),pb=$('pb');
+function sel(i){cur=i;[...$('tabs').children].forEach((b,j)=>b.classList.toggle('on',j==i));const isC=i==S.length;$('sc').style.display=isC?'none':'';calc.style.display=isC?'':'none';if(isC)return;const s=S[i];sl.min=s.min;sl.max=s.max;sl.step=s.st;t=0;auto=true;pb.textContent='⏸ توقف';$('tx').textContent=s.tx;if(s.H){s.H=[];s.lv=-1}}
+[...S.map(s=>s.n),'محاسبهٔ زاویه'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>sel(i);$('tabs').appendChild(b)});
+sl.oninput=()=>{auto=false;v=+sl.value;pb.textContent='▶ پخش'};
+pb.onclick=()=>{auto=!auto;pb.textContent=auto?'⏸ توقف':'▶ پخش';if(auto)t=0};
+function fr(ts){requestAnimationFrame(fr);if(cur>=S.length)return;const s=S[cur],dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+if(auto){t+=dt;v=s.min+(s.max-s.min)*(.5-.5*Math.cos(t*.5));sl.value=v}
+const[a,b]=s.draw(v,ts/1000);$('gg').innerHTML=a;$('ro').innerHTML=b;$('sv').textContent=f(v,s.st<1?1:0)+s.u}
+sel(0);requestAnimationFrame(fr);
+</script>
+</body>
+</html>
