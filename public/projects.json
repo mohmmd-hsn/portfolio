@@ -1,42 +1,43 @@
 [
   {
     "id": "dme-sim",
-    "category": "WEB SIMULATION",
-    "title": "DME Simulation",
-    "description": "Interactive simulation of Distance Measuring Equipment (DME) for avionics learning.",
-    "details": "Interactive simulation of Distance Measuring Equipment (DME) for avionics learning.",
+    "category": "SIMULATION",
+    "title": "Airplane DME Simulator",
+    "description": "Slant-range distance and runway approach telemetry on a landing strip.",
+    "details": "Slant-range distance and runway approach telemetry on a landing strip.",
     "tags": [
-      "HTML",
-      "Avionics",
-      "Simulation"
+      "HTML5",
+      "Canvas",
+      "DME Telemetry",
+      "Avionics"
     ],
-    "image_key": "",
+    "image_key": "/images/dme.jpg",
     "download_key": "/downloads/dmesim.html",
     "download_name": "dmesim.html"
   },
   {
     "id": "txtr-sim",
-    "category": "WEB SIMULATION",
-    "title": "TX-TR Simulator",
-    "description": "Torque transmitter and receiver (synchro) angle and error simulation.",
-    "details": "Torque transmitter and receiver (synchro) angle and error simulation.",
+    "category": "SIMULATION",
+    "title": "TX / TR Bench Synchro Simulator",
+    "description": "Interactive transmitter-receiver synchro simulation, 3-phase stator feedback and null-error tracking.",
+    "details": "Interactive transmitter-receiver synchro simulation, 3-phase stator feedback and null-error tracking.",
     "tags": [
-      "HTML",
-      "Avionics",
-      "Simulation"
+      "HTML5",
+      "Canvas",
+      "Servo Feedback"
     ],
-    "image_key": "",
+    "image_key": "/images/txtr.jpg",
     "download_key": "/downloads/txtrsim.html",
     "download_name": "txtrsim.html"
   },
   {
     "id": "servo-sim",
-    "category": "WEB SIMULATION",
+    "category": "SIMULATION",
     "title": "Servo Simulator",
     "description": "Interactive servo system simulation running in the browser.",
     "details": "Interactive servo system simulation running in the browser.",
     "tags": [
-      "HTML",
+      "HTML5",
       "Control",
       "Simulation"
     ],
@@ -45,122 +46,129 @@
     "download_name": "servosim.html"
   },
   {
-    "id": "bjt-sim",
-    "category": "WEB SIMULATION",
-    "title": "BJT Simulator",
-    "description": "Bipolar junction transistor behavior simulation for electronics practice.",
-    "details": "Bipolar junction transistor behavior simulation for electronics practice.",
+    "id": "work-hours",
+    "category": "WORK TRACKER",
+    "title": "Work Hours & Shift Tracker",
+    "description": "Daily shift logs, overtime calculation and monthly timesheet summary.",
+    "details": "Daily shift logs, overtime calculation and monthly timesheet summary.",
     "tags": [
-      "HTML",
-      "Electronics",
-      "Simulation"
+      "HTML5",
+      "LocalStorage",
+      "Shift Analytics",
+      "JS"
     ],
-    "image_key": "",
-    "download_key": "/downloads/bjtsim.html",
-    "download_name": "bjtsim.html"
-  },
-  {
-    "id": "gunn-oscillator-sim",
-    "category": "WEB SIMULATION",
-    "title": "Gunn Oscillator Simulator",
-    "description": "Interactive Gunn oscillator simulation for microwave electronics.",
-    "details": "Interactive Gunn oscillator simulation for microwave electronics.",
-    "tags": [
-      "HTML",
-      "Electronics",
-      "Simulation"
-    ],
-    "image_key": "",
-    "download_key": "/downloads/gunocsillatorsim.html",
-    "download_name": "gunocsillatorsim.html"
-  },
-  {
-    "id": "rapid-typing",
-    "category": "WEB APP",
-    "title": "Rapid Typing",
-    "description": "Typing practice program with lessons and games.",
-    "details": "Typing practice program with lessons and games.",
-    "tags": [
-      "HTML",
-      "Typing",
-      "Practice"
-    ],
-    "image_key": "",
-    "download_key": "/downloads/rapidtyping.html",
-    "download_name": "rapidtyping.html"
-  },
-  {
-    "id": "time-reservation",
-    "category": "WEB APP",
-    "title": "Time Reservation",
-    "description": "Weekly appointment book for managing reservations by day and hour.",
-    "details": "Weekly appointment book for managing reservations by day and hour.",
-    "tags": [
-      "HTML",
-      "Planner",
-      "RTL"
-    ],
-    "image_key": "",
+    "image_key": "/images/workhours.jpg",
     "download_key": "/downloads/timereservation.html",
     "download_name": "timereservation.html"
   },
   {
-    "id": "linux-dictionary",
-    "category": "WEB APP",
-    "title": "Linux Dictionary",
-    "description": "A quick-reference dictionary of Linux commands and terms.",
-    "details": "A quick-reference dictionary of Linux commands and terms.",
+    "id": "linuxdict-web",
+    "category": "UTILITY",
+    "title": "LinuxDict / Command Dictionary",
+    "description": "Comprehensive Linux command reference, syntax guide and examples.",
+    "details": "Comprehensive Linux command reference, syntax guide and examples.",
     "tags": [
-      "HTML",
       "Linux",
-      "Reference"
+      "Commands",
+      "Offline Dictionary",
+      "Bash"
     ],
-    "image_key": "",
+    "image_key": "/images/linuxdict.jpg",
     "download_key": "/downloads/linux-dictionary.html",
     "download_name": "linux-dictionary.html"
   },
   {
-    "id": "linux-dict-android",
-    "category": "ANDROID APP",
-    "title": "LinuxDict v1.1.0",
-    "description": "Android version of the Linux dictionary app.",
-    "details": "Android version of the Linux dictionary app.",
+    "id": "linuxdict-android",
+    "category": "UTILITY",
+    "title": "LinuxDict for Android (v1.1.0)",
+    "description": "Android APK of the Linux command dictionary.",
+    "details": "Android APK of the Linux command dictionary.",
     "tags": [
-      "Android",
-      "APK",
-      "Linux"
+      "Android APK",
+      "Linux",
+      "Commands"
     ],
-    "image_key": "",
+    "image_key": "/images/linuxdict.jpg",
     "download_key": "/downloads/LinuxDict-v1.1.0.apk",
     "download_name": "LinuxDict-v1.1.0.apk"
   },
   {
-    "id": "todotask-android",
-    "category": "ANDROID APP",
-    "title": "TodoTask v1.1.0",
-    "description": "Simple to-do and task manager for Android.",
-    "details": "Simple to-do and task manager for Android.",
+    "id": "todotask",
+    "category": "APPLICATION",
+    "title": "TodoTask / Task Manager",
+    "description": "Smart todo planner, priority task management and progress tracking.",
+    "details": "Smart todo planner, priority task management and progress tracking.",
     "tags": [
-      "Android",
-      "APK",
-      "Productivity"
+      "Android APK",
+      "Todo List",
+      "Productivity",
+      "LocalStorage"
     ],
-    "image_key": "",
+    "image_key": "/images/todotask.jpg",
     "download_key": "/downloads/TodoTask-v1.1.0.apk",
     "download_name": "TodoTask-v1.1.0.apk"
   },
   {
+    "id": "bjt-sim",
+    "category": "SIMULATION",
+    "title": "BJT Transistor Simulator",
+    "description": "Interactive BJT characteristics, load line and bias circuit analysis.",
+    "details": "Interactive BJT characteristics, load line and bias circuit analysis.",
+    "tags": [
+      "HTML5",
+      "Circuit Lab",
+      "BJT Characteristics",
+      "Electronics"
+    ],
+    "image_key": "/images/bjt.jpg",
+    "download_key": "/downloads/bjtsim.html",
+    "download_name": "bjtsim.html"
+  },
+  {
+    "id": "gunn-sim",
+    "category": "SIMULATION",
+    "title": "Gunn Oscillator Simulator",
+    "description": "Microwave Gunn diode oscillator simulation and waveguide frequency analyzer.",
+    "details": "Microwave Gunn diode oscillator simulation and waveguide frequency analyzer.",
+    "tags": [
+      "Microwave Eng",
+      "Gunn Diode",
+      "Waveguide",
+      "RF Simulation"
+    ],
+    "image_key": "/images/gunn.jpg",
+    "download_key": "/downloads/gunocsillatorsim.html",
+    "download_name": "gunocsillatorsim.html"
+  },
+  {
     "id": "spy-game",
     "category": "GAME",
-    "title": "Spy Game",
-    "description": "A small party game played right in the browser.",
-    "details": "A small party game played right in the browser.",
+    "title": "Spy Game (SpyParty / Insider)",
+    "description": "Multiplayer social deduction word game with timer and roles.",
+    "details": "Multiplayer social deduction word game with timer and roles.",
     "tags": [
-      "HTML",
-      "Game"
+      "HTML5",
+      "Party Game",
+      "Social Deduction"
     ],
-    "image_key": "",
+    "image_key": "/images/spygame.jpg",
     "download_key": "/downloads/spygame.html",
     "download_name": "spygame.html"
+  },
+  {
+    "id": "typeo-master",
+    "category": "WEB APPLICATION",
+    "title": "Typeo Master",
+    "description": "Interactive HTML/JS touch typing app with real words, arcade games and virtual hands.",
+    "details": "Interactive HTML/JS touch typing app with real words, arcade games and virtual hands.",
+    "tags": [
+      "HTML5",
+      "TailwindCSS",
+      "JavaScript",
+      "Standalone App"
+    ],
+    "image_key": "/images/typeo.jpg",
+    "download_key": "/downloads/rapidtyping.html",
+    "download_name": "rapidtyping.html"
   }
 ]
