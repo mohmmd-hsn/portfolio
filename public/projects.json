@@ -1,0 +1,49 @@
+[
+  {
+    "id": "work-hours",
+    "category": "PRODUCTIVITY SYSTEM",
+    "title": "Work Hours & Task Management",
+    "description": "A web-based workspace for organizing working hours, tracking tasks, and keeping team activity structured.",
+    "details": "A practical management system designed to make daily work tracking clearer. The project focuses on task organization, work-hour records, and role-aware access.",
+    "tags": [
+      "Java",
+      "JavaScript",
+      "JSON",
+      "Web App"
+    ],
+    "image_key": "",
+    "download_key": "",
+    "download_name": ""
+  },
+  {
+    "id": "equipment",
+    "category": "ASSET MANAGEMENT",
+    "title": "Equipment & Laptop Management",
+    "description": "A centralized system for tracking equipment, laptop assignments, and handover records.",
+    "details": "A lightweight equipment-management application that helps keep device information and handover history organized in one place.",
+    "tags": [
+      "Java",
+      "JavaScript",
+      "JSON",
+      "Management"
+    ],
+    "image_key": "",
+    "download_key": "",
+    "download_name": ""
+  },
+  {
+    "id": "school",
+    "category": "EDUCATION TECHNOLOGY",
+    "title": "School Management Platform",
+    "description": "A growing platform concept that brings multiple school workflows together in one place.",
+    "details": "A broader platform concept for connecting independent school tools through a unified interface. More details will be added as the project develops.",
+    "tags": [
+      "System Design",
+      "Web",
+      "Java"
+    ],
+    "image_key": "",
+    "download_key": "",
+    "download_name": ""
+  }
+]
