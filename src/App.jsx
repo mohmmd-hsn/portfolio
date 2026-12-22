@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 
-const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "hello@example.com";
+const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "mohmmdhsn7@gmail.com";
+const TELEGRAM_ID = "mohmmd_hsn";
+const DISPLAY_NAME = "mohmmd_hsn";
 const ACCENTS = ["blue", "violet", "cyan"];
 const fileUrl = key => (/^(https:\/\/|\/(?!\/))/.test(key) ? key : null);
 
@@ -157,7 +159,7 @@ function App() {
           <div className="hero-copy">
             <div className="eyebrow"><span className="status-pulse" /> INDEPENDENT BUILDER · SOFTWARE & DIGITAL SOLUTIONS</div>
             <h1>Turning ideas<br />into <span className="gradient-text">digital reality.</span></h1>
-            <p className="hero-description">I'm a Vibe Coder who enjoys turning ideas into practical software, useful web applications, and technology-driven solutions.</p>
+            <p className="hero-description">I'm <b style={{color:"#eaf0ff"}}>{DISPLAY_NAME}</b>, a Vibe Coder who enjoys turning ideas into practical software, useful web applications, and technology-driven solutions.</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#projects">Explore my work <span>↗</span></a>
               <a className="button button-quiet" href="#about">A little about me <span>↓</span></a>
@@ -218,13 +220,17 @@ function App() {
           <div className="eyebrow">HAVE A PROJECT IN MIND?</div>
           <h2>Let's make something<br /><span className="gradient-text">meaningful.</span></h2>
           <p>Have a question or want to connect? Feel free to get in touch.</p>
-          <a className="button button-primary" href={`mailto:${CONTACT_EMAIL}`}>Get in touch <span>↗</span></a>
+          <div className="hero-actions" style={{justifyContent:"center",flexWrap:"wrap"}}>
+            <a className="button button-primary" href={`mailto:${CONTACT_EMAIL}`}>Email me <span>↗</span></a>
+            <a className="button button-quiet" href={`https://t.me/${TELEGRAM_ID}`} target="_blank" rel="noopener noreferrer">Telegram @{TELEGRAM_ID} <span>↗</span></a>
+          </div>
+          <p className="contact-note">{CONTACT_EMAIL} · @{TELEGRAM_ID}</p>
         </section>
       </main>
 
       <footer className="footer section-wrap">
         <a className="brand" href="#home"><span className="brand-mark">V</span><span>VIBE<span className="brand-muted">CODER</span></span></a>
-        <span>DESIGNED TO BUILD · © {new Date().getFullYear()}</span>
+        <span>DESIGNED TO BUILD · {DISPLAY_NAME} · © {new Date().getFullYear()}</span>
         <a href="#home">BACK TO TOP ↑</a>
       </footer>
 
