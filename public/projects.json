@@ -1,10 +1,10 @@
 [
   {
     "id": "dme-sim",
-    "category": "SIMULATION",
-    "title": "Airplane DME Simulator",
-    "description": "Slant-range distance and runway approach telemetry on a landing strip.",
-    "details": "Slant-range distance and runway approach telemetry on a landing strip.",
+    "category": "شبیه‌سازی",
+    "title": "شبیه‌سازی DME هواپیما",
+    "description": "شبیه‌سازی فاصله مورب و تلمتری تقرب هواپیما روی باند فرودگاه.",
+    "details": "شبیه‌سازی فاصله مورب و تلمتری تقرب هواپیما روی باند فرودگاه.",
     "tags": [
       "HTML5",
       "Canvas",
@@ -17,10 +17,10 @@
   },
   {
     "id": "txtr-sim",
-    "category": "SIMULATION",
-    "title": "TX / TR Bench Synchro Simulator",
-    "description": "Interactive transmitter-receiver synchro simulation, 3-phase stator feedback and null-error tracking.",
-    "details": "Interactive transmitter-receiver synchro simulation, 3-phase stator feedback and null-error tracking.",
+    "category": "شبیه‌سازی",
+    "title": "شبیه‌سازی TX / TR روی میز",
+    "description": "شبیه‌سازی تعاملی سیستم سنکرو فرستنده و گیرنده، فیدبک سروموتور و ولتاژ خطا.",
+    "details": "شبیه‌سازی تعاملی سیستم سنکرو فرستنده و گیرنده، فیدبک سروموتور و ولتاژ خطا.",
     "tags": [
       "HTML5",
       "Canvas",
@@ -32,10 +32,10 @@
   },
   {
     "id": "servo-sim",
-    "category": "SIMULATION",
-    "title": "Servo Simulator",
-    "description": "Interactive servo system simulation running in the browser.",
-    "details": "Interactive servo system simulation running in the browser.",
+    "category": "شبیه‌سازی",
+    "title": "شبیه‌ساز سروو",
+    "description": "شبیه‌سازی تعاملی سیستم سروو که مستقیم در مرورگر اجرا می‌شود.",
+    "details": "شبیه‌سازی تعاملی سیستم سروو که مستقیم در مرورگر اجرا می‌شود.",
     "tags": [
       "HTML5",
       "Control",
@@ -47,10 +47,10 @@
   },
   {
     "id": "work-hours",
-    "category": "WORK TRACKER",
-    "title": "Work Hours & Shift Tracker",
-    "description": "Daily shift logs, overtime calculation and monthly timesheet summary.",
-    "details": "Daily shift logs, overtime calculation and monthly timesheet summary.",
+    "category": "ردیاب کار",
+    "title": "ساعت کاری و وظایف",
+    "description": "برنامه مدیریت شیفت، محاسبه اضافه‌کار و خلاصه کارکرد ماهانه.",
+    "details": "برنامه مدیریت شیفت، محاسبه اضافه‌کار و خلاصه کارکرد ماهانه.",
     "tags": [
       "HTML5",
       "LocalStorage",
@@ -63,10 +63,10 @@
   },
   {
     "id": "linuxdict-web",
-    "category": "UTILITY",
-    "title": "LinuxDict / Command Dictionary",
-    "description": "Comprehensive Linux command reference, syntax guide and examples.",
-    "details": "Comprehensive Linux command reference, syntax guide and examples.",
+    "category": "ابزار کاربردی",
+    "title": "دیکشنری لینوکس",
+    "description": "دیکشنری جامع و آفلاین دستورات لینوکس با مثال‌ها و پارامترها.",
+    "details": "دیکشنری جامع و آفلاین دستورات لینوکس با مثال‌ها و پارامترها.",
     "tags": [
       "Linux",
       "Commands",
@@ -79,10 +79,10 @@
   },
   {
     "id": "linuxdict-android",
-    "category": "UTILITY",
-    "title": "LinuxDict for Android (v1.1.0)",
-    "description": "Android APK of the Linux command dictionary.",
-    "details": "Android APK of the Linux command dictionary.",
+    "category": "ابزار کاربردی",
+    "title": "دیکشنری لینوکس (اندروید، نسخه ۱.۱.۰)",
+    "description": "نسخه اندروید دیکشنری دستورات لینوکس با مثال‌ها و پارامترها.",
+    "details": "نسخه اندروید دیکشنری دستورات لینوکس با مثال‌ها و پارامترها.",
     "tags": [
       "Android APK",
       "Linux",
@@ -94,10 +94,10 @@
   },
   {
     "id": "todotask",
-    "category": "APPLICATION",
-    "title": "TodoTask / Task Manager",
-    "description": "Smart todo planner, priority task management and progress tracking.",
-    "details": "Smart todo planner, priority task management and progress tracking.",
+    "category": "اپلیکیشن",
+    "title": "مدیریت وظایف TodoTask",
+    "description": "برنامه هوشمند مدیریت کارها، دسته‌بندی پروژه‌ها و یادآوری تسک‌ها.",
+    "details": "برنامه هوشمند مدیریت کارها، دسته‌بندی پروژه‌ها و یادآوری تسک‌ها.",
     "tags": [
       "Android APK",
       "Todo List",
@@ -110,10 +110,10 @@
   },
   {
     "id": "bjt-sim",
-    "category": "SIMULATION",
-    "title": "BJT Transistor Simulator",
-    "description": "Interactive BJT characteristics, load line and bias circuit analysis.",
-    "details": "Interactive BJT characteristics, load line and bias circuit analysis.",
+    "category": "شبیه‌سازی",
+    "title": "شبیه‌سازی ترانزیستور BJT",
+    "description": "شبیه‌سازی مشخصه الکتریکی، خط بار و تحلیل مدارهای ترانزیستور دوقطبی.",
+    "details": "شبیه‌سازی مشخصه الکتریکی، خط بار و تحلیل مدارهای ترانزیستور دوقطبی.",
     "tags": [
       "HTML5",
       "Circuit Lab",
@@ -126,10 +126,10 @@
   },
   {
     "id": "gunn-sim",
-    "category": "SIMULATION",
-    "title": "Gunn Oscillator Simulator",
-    "description": "Microwave Gunn diode oscillator simulation and waveguide frequency analyzer.",
-    "details": "Microwave Gunn diode oscillator simulation and waveguide frequency analyzer.",
+    "category": "شبیه‌سازی",
+    "title": "شبیه‌سازی اسیلاتور گان",
+    "description": "شبیه‌سازی فرکانس و توان اسیلاتور مایکروویو گان در موجبر.",
+    "details": "شبیه‌سازی فرکانس و توان اسیلاتور مایکروویو گان در موجبر.",
     "tags": [
       "Microwave Eng",
       "Gunn Diode",
@@ -142,10 +142,10 @@
   },
   {
     "id": "spy-game",
-    "category": "GAME",
-    "title": "Spy Game (SpyParty / Insider)",
-    "description": "Multiplayer social deduction word game with timer and roles.",
-    "details": "Multiplayer social deduction word game with timer and roles.",
+    "category": "بازی",
+    "title": "بازی جاسوس",
+    "description": "بازی دورهمی و فکری جاسوس با کلمات متنوع و تایمر هیجان‌انگیز.",
+    "details": "بازی دورهمی و فکری جاسوس با کلمات متنوع و تایمر هیجان‌انگیز.",
     "tags": [
       "HTML5",
       "Party Game",
@@ -157,10 +157,10 @@
   },
   {
     "id": "typeo-master",
-    "category": "WEB APPLICATION",
-    "title": "Typeo Master",
-    "description": "Interactive HTML/JS touch typing app with real words, arcade games and virtual hands.",
-    "details": "Interactive HTML/JS touch typing app with real words, arcade games and virtual hands.",
+    "category": "برنامه وب",
+    "title": "آموزش تایپ ده‌انگشتی (Typeo Master)",
+    "description": "برنامه تعاملی و هوشمند آموزش تایپ با کلمات واقعی، بازی‌های آرکید و راهنمای ده‌انگشتی دوزبانه.",
+    "details": "برنامه تعاملی و هوشمند آموزش تایپ با کلمات واقعی، بازی‌های آرکید و راهنمای ده‌انگشتی دوزبانه.",
     "tags": [
       "HTML5",
       "TailwindCSS",

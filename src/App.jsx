@@ -3,14 +3,15 @@ import React, { useEffect, useRef, useState } from "react";
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "mohmmdhsn7@gmail.com";
 const TELEGRAM_ID = "mohmmd_hsn";
 const DISPLAY_NAME = "mohmmd_hsn";
+const toFa = v => String(v).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 const ACCENTS = ["blue", "violet", "cyan"];
 const fileUrl = key => (/^(https:\/\/|\/(?!\/))/.test(key) ? key : null);
 
 function fromApi(p, i) {
   return {
     id: p.id,
-    number: String(i + 1).padStart(2, "0"),
-    category: p.category || "PROJECT",
+    number: toFa(String(i + 1).padStart(2, "0")),
+    category: p.category || "پروژه",
     title: p.title,
     description: p.description,
     details: p.details || p.description,
@@ -19,44 +20,13 @@ function fromApi(p, i) {
     image: p.image_key ? fileUrl(p.image_key) : null,
     download: p.download_key ? fileUrl(p.download_key) : null,
     downloadName: p.download_name,
-    status: p.download_key ? "AVAILABLE" : "DOWNLOAD NOT AVAILABLE YET"
+    extras: (Array.isArray(p.extra_downloads) ? p.extra_downloads : []).map(e => ({ url: fileUrl(e.key || ""), name: e.name, label: e.label || e.name })).filter(e => e.url),
+    status: p.download_key ? "آماده دانلود" : "دانلود هنوز آماده نیست"
   };
 }
 
 const projects = [
-  {
-    id: "work-hours",
-    number: "01",
-    category: "PRODUCTIVITY SYSTEM",
-    title: "Work Hours & Task Management",
-    description: "A web-based workspace for organizing working hours, tracking tasks, and keeping team activity structured.",
-    tags: ["Java", "JavaScript", "JSON", "Web App"],
-    accent: "blue",
-    status: "DEMO PACKAGE COMING SOON",
-    details: "A practical management system designed to make daily work tracking clearer. The project focuses on task organization, work-hour records, and role-aware access."
-  },
-  {
-    id: "equipment",
-    number: "02",
-    category: "ASSET MANAGEMENT",
-    title: "Equipment & Laptop Management",
-    description: "A centralized system for tracking equipment, laptop assignments, and handover records.",
-    tags: ["Java", "JavaScript", "JSON", "Management"],
-    accent: "violet",
-    status: "DEMO PACKAGE COMING SOON",
-    details: "A lightweight equipment-management application that helps keep device information and handover history organized in one place."
-  },
-  {
-    id: "school",
-    number: "03",
-    category: "EDUCATION TECHNOLOGY",
-    title: "School Management Platform",
-    description: "A growing platform concept that brings multiple school workflows together in one place.",
-    tags: ["System Design", "Web", "Java"],
-    accent: "cyan",
-    status: "IN DEVELOPMENT",
-    details: "A broader platform concept for connecting independent school tools through a unified interface. More details will be added as the project develops."
-  }
+  { id: "p1", number: "۰۱", category: "برنامه وب", title: "نمونه پروژه", description: "پروژه‌ها از فایل projects.json خوانده می‌شوند.", tags: ["Web"], accent: "blue", status: "دانلود هنوز آماده نیست", details: "پروژه‌ها از فایل projects.json خوانده می‌شوند.", extras: [] }
 ];
 
 function ProjectPreview({ accent, image }) {
@@ -93,7 +63,7 @@ function ProjectCard({ project, onOpen }) {
         <h3>{project.title}</h3>
         <p>{project.description}</p>
         <div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-        <button className="text-button" onClick={() => onOpen(project)}>Explore project <span>↗</span></button>
+        <button className="text-button" onClick={() => onOpen(project)}>مشاهده پروژه <span>↖</span></button>
       </div>
     </article>
   );
@@ -144,50 +114,50 @@ function App() {
           <span className="brand-mark">V</span>
           <span>VIBE<span className="brand-muted">CODER</span></span>
         </a>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen} aria-controls="main-nav">☰</button>
+        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="باز و بسته کردن منو" aria-expanded={menuOpen} aria-controls="main-nav">☰</button>
         <nav id="main-nav" className={menuOpen ? "nav nav-open" : "nav"}>
-          <a href="#home" onClick={closeMenu}>Home</a>
-          <a href="#projects" onClick={closeMenu}>Projects</a>
-          <a href="#about" onClick={closeMenu}>About</a>
-          <a href="#skills" onClick={closeMenu}>Skills</a>
-          <a href="#contact" onClick={closeMenu} className="nav-contact">Let's talk <span>↗</span></a>
+          <a href="#home" onClick={closeMenu}>خانه</a>
+          <a href="#projects" onClick={closeMenu}>پروژه‌ها</a>
+          <a href="#about" onClick={closeMenu}>درباره من</a>
+          <a href="#skills" onClick={closeMenu}>مهارت‌ها</a>
+          <a href="#contact" onClick={closeMenu} className="nav-contact">ارتباط با من <span>↖</span></a>
         </nav>
       </header>
 
       <main>
         <section className="hero section-wrap" id="home">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="status-pulse" /> INDEPENDENT BUILDER · SOFTWARE & DIGITAL SOLUTIONS</div>
-            <h1>Turning ideas<br />into <span className="gradient-text">digital reality.</span></h1>
-            <p className="hero-description">I'm <b style={{color:"#eaf0ff"}}>{DISPLAY_NAME}</b>, a Vibe Coder who enjoys turning ideas into practical software, useful web applications, and technology-driven solutions.</p>
+            <div className="eyebrow"><span className="status-pulse" /> سازنده مستقل · نرم‌افزار و راهکارهای دیجیتال</div>
+            <h1>ایده‌ها را به<br /><span className="gradient-text">واقعیت دیجیتال</span> تبدیل می‌کنم.</h1>
+            <p className="hero-description">من <b style={{color:"#eaf0ff"}}><bdi>{DISPLAY_NAME}</bdi></b> هستم؛ یک Vibe Coder که دوست دارد ایده‌ها را به نرم‌افزارهای کاربردی، برنامه‌های وب مفید و راهکارهای فناورانه تبدیل کند.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#projects">Explore my work <span>↗</span></a>
-              <a className="button button-quiet" href="#about">A little about me <span>↓</span></a>
+              <a className="button button-primary" href="#projects">مشاهده کارهایم <span>↖</span></a>
+              <a className="button button-quiet" href="#about">کمی درباره من <span>↓</span></a>
             </div>
-            <div className="hero-footnote"><span className="mini-line" /> BUILDING · TESTING · IMPROVING</div>
+            <div className="hero-footnote"><span className="mini-line" /> ساختن · آزمایش · بهتر کردن</div>
           </div>
-          <div className="hero-art" role="img" aria-label="Abstract digital interface illustration">
+          <div className="hero-art" role="img" aria-label="تصویر انتزاعی از یک رابط دیجیتال">
             <div className="orbit orbit-one" /><div className="orbit orbit-two" />
             <div className="hero-glass">
-              <div className="glass-top"><span>CREATIVE WORKSPACE</span><span className="live-indicator">● ONLINE</span></div>
+              <div className="glass-top"><span>فضای خلاقانه</span><span className="live-indicator">● آنلاین</span></div>
               <div className="code-lines"><i /><i /><i /><i /><i /><i /><i /></div>
-              <div className="glass-bottom"><span>IDEA → BUILD → IMPROVE</span><b>✳</b></div>
+              <div className="glass-bottom"><span>ایده ← ساخت ← بهبود</span><b>✳</b></div>
             </div>
-            <div className="floating-chip chip-one">⌘ &nbsp; BUILD</div>
-            <div className="floating-chip chip-two">✦ &nbsp; CREATE</div>
+            <div className="floating-chip chip-one">⌘ &nbsp; ساخت</div>
+            <div className="floating-chip chip-two">✦ &nbsp; خلق</div>
             <div className="hero-grid" />
           </div>
         </section>
 
         <section className="intro-strip section-wrap">
-          <div><span className="strip-label">MY APPROACH</span><strong>Curiosity first. <em>Solutions always.</em></strong></div>
-          <p>I believe good software should solve real problems, feel intuitive, and keep getting better.</p>
+          <div><span className="strip-label">رویکرد من</span><strong>اول کنجکاوی. <em>همیشه راه‌حل.</em></strong></div>
+          <p>باور دارم نرم‌افزار خوب باید مشکل واقعی را حل کند، ساده و شهودی باشد و مدام بهتر شود.</p>
         </section>
 
         <section className="projects-section section-wrap" id="projects">
           <div className="section-heading">
-            <div><div className="eyebrow">SELECTED WORK</div><h2>Featured <span className="gradient-text">projects.</span></h2></div>
-            <p>A selection of systems and applications<br className="desktop-break" /> I've been building.</p>
+            <div><div className="eyebrow">نمونه کارها</div><h2>پروژه‌های <span className="gradient-text">منتخب.</span></h2></div>
+            <p>مجموعه‌ای از سیستم‌ها و برنامه‌هایی<br className="desktop-break" /> که ساخته‌ام.</p>
           </div>
           <div className="project-grid">
             {items.map(project => <ProjectCard key={project.id} project={project} onOpen={setSelected} />)}
@@ -195,57 +165,58 @@ function App() {
         </section>
 
         <section className="about-section section-wrap" id="about">
-          <div className="about-index">About</div>
+          <div className="about-index">درباره</div>
           <div className="about-copy">
-            <div className="eyebrow">A PRACTICAL MINDSET</div>
-            <h2>From an idea<br />to something <span className="gradient-text">useful.</span></h2>
-            <p>I'm interested in building software that makes everyday work simpler. I enjoy exploring how applications, systems, and infrastructure come together to create reliable digital tools.</p>
-            <p>This portfolio is a growing collection of my experiments, practical projects, and things I've learned along the way.</p>
+            <div className="eyebrow">نگاه کاربردی</div>
+            <h2>از یک ایده<br />تا چیزی <span className="gradient-text">مفید.</span></h2>
+            <p>به ساخت نرم‌افزارهایی علاقه دارم که کار روزمره را ساده‌تر می‌کنند. دوست دارم بدانم برنامه‌ها، سیستم‌ها و زیرساخت‌ها چطور کنار هم قرار می‌گیرند تا ابزارهای دیجیتالِ قابل‌اعتماد بسازند.</p>
+            <p>این پورتفولیو مجموعه‌ای در حال رشد از آزمایش‌ها، پروژه‌های کاربردی و چیزهایی است که در این مسیر یاد گرفته‌ام.</p>
           </div>
-          <div className="about-stamp"><span>THINK</span><b>✳</b><span>MAKE</span><b>✳</b><span>REFINE</span></div>
+          <div className="about-stamp"><span>بیندیش</span><b>✳</b><span>بساز</span><b>✳</b><span>بهتر کن</span></div>
         </section>
 
         <section className="skills-section section-wrap" id="skills">
           <div className="section-heading">
-            <div><div className="eyebrow">TOOLS & TECHNOLOGIES</div><h2>Things I <span className="gradient-text">work with.</span></h2></div>
+            <div><div className="eyebrow">ابزارها و فناوری‌ها</div><h2>چیزهایی که <span className="gradient-text">با آن‌ها کار می‌کنم.</span></h2></div>
           </div>
           <div className="skill-list">
-            {["Java", "JavaScript", "HTML & CSS", "React", "JSON", "Git & GitHub", "Web Application Development", "System Administration"].map(skill =>
+            {["Java", "JavaScript", "HTML و CSS", "React", "JSON", "Git و GitHub", "توسعه برنامه‌های وب", "مدیریت سیستم"].map(skill =>
               <div className="skill-item" key={skill}><span>{skill}</span><span className="skill-arrow">↗</span></div>
             )}
           </div>
         </section>
 
         <section className="contact-section section-wrap" id="contact">
-          <div className="eyebrow">HAVE A PROJECT IN MIND?</div>
-          <h2>Let's make something<br /><span className="gradient-text">meaningful.</span></h2>
-          <p>Have a question or want to connect? Feel free to get in touch.</p>
+          <div className="eyebrow">پروژه‌ای در ذهن دارید؟</div>
+          <h2>بیایید چیزی<br /><span className="gradient-text">ارزشمند بسازیم.</span></h2>
+          <p>سؤالی دارید یا می‌خواهید در ارتباط باشیم؟ خوشحال می‌شوم پیام بدهید.</p>
           <div className="hero-actions" style={{justifyContent:"center",flexWrap:"wrap"}}>
-            <a className="button button-primary" href={`mailto:${CONTACT_EMAIL}`}>Email me <span>↗</span></a>
-            <a className="button button-quiet" href={`https://t.me/${TELEGRAM_ID}`} target="_blank" rel="noopener noreferrer">Telegram @{TELEGRAM_ID} <span>↗</span></a>
+            <a className="button button-primary" href={`mailto:${CONTACT_EMAIL}`}>ایمیل بزنید <span>↖</span></a>
+            <a className="button button-quiet" href={`https://t.me/${TELEGRAM_ID}`} target="_blank" rel="noopener noreferrer">تلگرام <bdi>@{TELEGRAM_ID}</bdi> <span>↖</span></a>
           </div>
-          <p className="contact-note">{CONTACT_EMAIL} · @{TELEGRAM_ID}</p>
+          <p className="contact-note"><bdi>{CONTACT_EMAIL}</bdi> · <bdi>@{TELEGRAM_ID}</bdi></p>
         </section>
       </main>
 
       <footer className="footer section-wrap">
         <a className="brand" href="#home"><span className="brand-mark">V</span><span>VIBE<span className="brand-muted">CODER</span></span></a>
-        <span>DESIGNED TO BUILD · {DISPLAY_NAME} · © {new Date().getFullYear()}</span>
-        <a href="#home">BACK TO TOP ↑</a>
+        <span>ساخته‌شده برای ساختن · <bdi>{DISPLAY_NAME}</bdi> · © {new Date().toLocaleDateString("fa-IR", { year: "numeric" })}</span>
+        <a href="#home">بازگشت به بالا ↑</a>
       </footer>
 
       {selected && (
         <div className="modal-backdrop" onClick={() => setSelected(null)}>
           <div className="project-modal" role="dialog" aria-modal="true" aria-label={selected.title} onClick={e => e.stopPropagation()}>
-            <button ref={closeRef} className="modal-close" onClick={() => setSelected(null)} aria-label="Close">×</button>
-            <div className="eyebrow">{selected.category} · PROJECT {selected.number}</div>
+            <button ref={closeRef} className="modal-close" onClick={() => setSelected(null)} aria-label="بستن">×</button>
+            <div className="eyebrow">{selected.category} · پروژه {selected.number}</div>
             <h2>{selected.title}</h2>
             <ProjectPreview accent={selected.accent} image={selected.image} />
             <p>{selected.details}</p>
             <div className="tags">{selected.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
             {selected.download
-              ? <a className="button button-primary download-link" href={selected.download} download={selected.downloadName || true}>Download {selected.downloadName || "project file"} <span>↓</span></a>
-              : <div className="download-placeholder"><span>↓</span><div><b>{selected.status}</b><small>A downloadable package will be added here.</small></div></div>}
+              ? <a className="button button-primary download-link" href={selected.download} download={selected.downloadName || true}>دانلود <bdi>{selected.downloadName || "فایل پروژه"}</bdi> <span>↓</span></a>
+              : <div className="download-placeholder"><span>↓</span><div><b>{selected.status}</b><small>فایل قابل دانلود به‌زودی اینجا قرار می‌گیرد.</small></div></div>}
+            {selected.extras.map(e => <a key={e.url} className="button button-quiet download-link" href={e.url} download={e.name || true}>دانلود <bdi>{e.label}</bdi> <span>↓</span></a>)}
           </div>
         </div>
       )}
